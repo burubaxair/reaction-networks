@@ -12,18 +12,43 @@ def reactions_to_string(reaction_list):
     
     Returns:
     - List of strings in the format 
-    '[reactants] <=> [products], k_forward = X, k_reverse = Y' for reversible reactions, or 
-    '[reactants] -> [products], k_forward = X' for irreversible.
+      '[reactants] <=> [products], k_forward = X, k_reverse = Y' for reversible reactions, or 
+      '[reactants] -> [products], k_forward = X' for irreversible.
+
+    Raises:
+    - ValueError: If any reaction dictionary is missing required keys ('reactants', 'products', 'k_forward', 'k_reverse')
+      or if reactants or products dictionary is empty.
+    - ValueError: if sum of stoichiometric coefficients in either reactants or products is not positive
     """
+
+    required_keys = {'reactants', 'products', 'k_forward', 'k_reverse'}
+    for rxn in reaction_list:
+        # Check for missing keys
+        if not all(key in rxn for key in required_keys):
+            missing = required_keys - set(rxn.keys())
+            raise ValueError(f"Reaction dictionary missing required keys: {missing}")
+    
+        # Check if reactants or products are empty
+        if not rxn['reactants'] or not rxn['products']:
+            raise ValueError("Reactants and products cannot be empty")
+        
+        # Check if sum of stoichiometric coefficients is greater than 0
+        if sum(rxn['reactants'].values()) <= 0 or sum(rxn['products'].values()) <= 0:
+            raise ValueError("Sum of stoichiometric coefficients must be greater than 0 for both reactants and products")   
+
     result = []
     for rxn in reaction_list:
         # Build reactant string
-        reactants = sorted(rxn['reactants'].items())
+        # Filter out zero coefficients before sorting
+        reactants = [(sp, coeff) for sp, coeff in rxn['reactants'].items() if coeff != 0]
+        reactants = sorted(reactants)
         reactant_str = " + ".join(
             f"{coeff}{sp}" if coeff != 1 else sp for sp, coeff in reactants
         ) or "0"
         # Build product string
-        products = sorted(rxn['products'].items())
+        # Filter out zero coefficients before sorting
+        products = [(sp, coeff) for sp, coeff in rxn['products'].items() if coeff != 0]
+        products = sorted(products)
         product_str = " + ".join(
             f"{coeff}{sp}" if coeff != 1 else sp for sp, coeff in products
         ) or "0"
@@ -39,8 +64,6 @@ def reactions_to_string(reaction_list):
         result.append(reaction_str)
     return result
 
-import re
-
 
 def string_to_reactions(reaction_strings):
     """
@@ -53,9 +76,15 @@ def string_to_reactions(reaction_strings):
     
     Returns:
     - List of dicts, each with 'reactants', 'products', 'k_forward', 'k_reverse'.
+
+    Raises:
+    - ValueError: If reaction string are invalid
+    - ValueError: If sum of stoichiometric coefficients in either reactants or products is not positive
     """
     result = []
     for s in reaction_strings:
+        if 'k_forward' not in s:
+            raise ValueError(f"Invalid reaction string: {s}")
         rxn = {'reactants': {}, 'products': {}, 'k_forward': 0.0, 'k_reverse': 0.0}
         # Split into equation and rate constants
         parts = [p.strip() for p in s.split(',')]
@@ -74,24 +103,38 @@ def string_to_reactions(reaction_strings):
             raise ValueError(f"Invalid arrow in reaction string: {s}")
         
         # Parse reactants
-        if reactants_str != "0":
+        reactants_str = reactants_str.strip()
+        if reactants_str:
             for term in [r.strip() for r in reactants_str.split("+")]:
+                if not term:
+                    raise ValueError(f"Invalid reactant term: {term}")
                 match = re.match(r'^(\d+)?([A-Za-z][A-Za-z0-9_]*)$', term)
                 if not match:
                     raise ValueError(f"Invalid reactant term: {term}")
-                coeff, sp = match.groups()
-                coeff = int(coeff) if coeff else 1
+                coeff_str, sp = match.groups()
+                coeff = int(coeff_str) if coeff_str else 1
+                if coeff <= 0:
+                    raise ValueError(f"Stoichiometric coefficients must be positive integers: {term}")
                 rxn['reactants'][sp] = coeff
         
         # Parse products
-        if products_str != "0":
+        products_str = products_str.strip()
+        if products_str:
             for term in [p.strip() for p in products_str.split("+")]:
+                if not term:
+                    ValueError(f"Invalid product term: {term}")
                 match = re.match(r'^(\d+)?([A-Za-z][A-Za-z0-9_]*)$', term)
                 if not match:
                     raise ValueError(f"Invalid product term: {term}")
-                coeff, sp = match.groups()
-                coeff = int(coeff) if coeff else 1
+                coeff_str, sp = match.groups()
+                coeff = int(coeff_str) if coeff_str else 1
+                if coeff <= 0:
+                    raise ValueError(f"Stoichiometric coefficients must be positive integers: {term}")
                 rxn['products'][sp] = coeff
+        
+        # Check sum of coefficients > 0
+        if sum(rxn['reactants'].values()) <= 0 or sum(rxn['products'].values()) <= 0:
+            raise ValueError("Sum of stoichiometric coefficients must be greater than 0 for both reactants and products")
         
         # Parse rate constants
         for part in rate_parts:
@@ -99,6 +142,8 @@ def string_to_reactions(reaction_strings):
                 rxn['k_forward'] = float(part.split("=")[1].strip())
             elif "k_reverse" in part:
                 rxn['k_reverse'] = float(part.split("=")[1].strip())
+                if rxn['k_reverse'] <= 1e-10:
+                    rxn['k_reverse'] = 0.0
         
         result.append(rxn)
     return result
@@ -118,14 +163,40 @@ def reactions_to_graph(reaction_list, reaction_labels=None):
       Edges: species -> reaction for reactants, reaction -> species for products.
       For reversible reactions (k_reverse > 1e-10), includes reverse edges: species -> reaction for products,
       reaction -> species for reactants. Only species -> reaction edges have 'stoich_coeff' attribute.
+
+    Raises:
+    - ValueError: If any reaction dictionary is missing required keys ('reactants', 'products', 'k_forward', 'k_reverse')
+      or if reactants or products dictionary is empty.
+    - ValueError: if sum of stoichiometric coefficients in either reactants or products is not positive
+    - ValueError: if the number of reaction lables is different from the number of reactions
     """
+
+    required_keys = {'reactants', 'products', 'k_forward', 'k_reverse'}
+    for rxn in reaction_list:
+        # Check for missing keys
+        if not all(key in rxn for key in required_keys):
+            missing = required_keys - set(rxn.keys())
+            raise ValueError(f"Reaction dictionary missing required keys: {missing}")
+    
+        # Check if reactants or products are empty
+        if not rxn['reactants'] or not rxn['products']:
+            raise ValueError("Reactants and products cannot be empty")
+        
+        # Check if sum of stoichiometric coefficients is greater than 0
+        if sum(rxn['reactants'].values()) <= 0 or sum(rxn['products'].values()) <= 0:
+            raise ValueError("Sum of stoichiometric coefficients must be greater than 0 for both reactants and products") 
+
     if reaction_labels is None:
         reaction_labels = [f'rxn{i+1}' for i in range(len(reaction_list))]
+    if len(reaction_list) != len(reaction_labels):
+        raise ValueError("Number of reaction lables is different from the number of reactions")
 
     G = nx.DiGraph()
+    
     # Add reaction nodes
     for rxn_label, rxn in zip(reaction_labels, reaction_list):
         G.add_node(rxn_label, k_forward=rxn['k_forward'], k_reverse=rxn['k_reverse'], bipartite='reaction')
+    
     # Collect all species
     species = set()
     for rxn in reaction_list:
@@ -134,6 +205,7 @@ def reactions_to_graph(reaction_list, reaction_labels=None):
     # Add species nodes
     for sp in species:
         G.add_node(sp, bipartite='species')
+    
     # Add edges
     for rxn_label, rxn in zip(reaction_labels, reaction_list):
         # Forward direction: reactants -> reaction (with stoich_coeff), reaction -> products (no stoich_coeff)
