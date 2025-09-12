@@ -1,5 +1,6 @@
 import numpy as np
 from itertools import combinations, permutations
+import os
 
 def generate_stoichiometric_matrix(k=10):
     """
@@ -86,15 +87,23 @@ def generate_stoichiometric_matrix(k=10):
 def main():
     for k in range(2,16):
         matrix = generate_stoichiometric_matrix(k=k)  
-    
+
         # Print matrix statistics
         print(f"Matrix: shape {matrix.shape}, dtype {matrix.dtype}")
         density = np.count_nonzero(matrix) / matrix.size
         # print(f"Density: {density:.4f} ({100*density:.2f}%)")
         
-        # np.save(f'stoichiometric_matrices/stoichiometric_matrix_{k}.npy', matrix)
-        # np.savetxt(f'stoichiometric_matrices/stoichiometric_matrix_{k}.csv', matrix, delimiter=' ', fmt='%d')
-        # print(f"Saved to 'stoichiometric_matrix_{k}.npy', 'stoichiometric_matrix_{k}.csv'")
+        cwd = os.getcwd()
+        stoich_mat_dir = os.path.join(cwd, 'stoichiometric_matrices')
+        if not os.path.exists(stoich_mat_dir):
+            os.mkdir(stoich_mat_dir)
+        else:
+            pass
+        
+        np.save(f'stoichiometric_matrices/stoichiometric_matrix_{k}.npy', matrix)
+        np.savetxt(f'stoichiometric_matrices/stoichiometric_matrix_{k}.csv', matrix, delimiter=' ', fmt='%d')
+        print(f"Saved to 'stoichiometric_matrix_{k}.npy', 'stoichiometric_matrix_{k}.csv'")
 
 if __name__ == "__main__":
     main()
+    

@@ -2,24 +2,25 @@ import networkx as nx
 import matplotlib.pyplot as plt
 import numpy as np
 import random
+from tqdm import tqdm
+import os
 
 from stoichiometric_matrix import generate_stoichiometric_matrix
 
-def generate_reaction_graph(num_species, p=0.01):
+def generate_many_networks(num_species, max_num_iter, save_path=None):
     """
-    Generates a bipartite graph corresponding to a reaction network.
+    Generates many bipartite graphs corresponding to a reaction network in a given number of iterations.
     
     Parameters:
     - num_species: int, number of species nodes
-    - p: float, probability of inserting a reaction node (default 0.1)
+    - max_num_iter: int, maximum number of iterations
     
     Returns:
-    - G: NetworkX Graph object
-    - species: list of species node labels
-    - reactions: list of reaction node labels
+    - list_G: list of dictionaries, where:
+        > G: NetworkX Graph object
+        > species: list of species node labels
+        > reactions: list of reaction node labels
     
-    Raises:
-    - ValueError: if num_species < 2
     """
     
     # Validate num_species
@@ -30,14 +31,83 @@ def generate_reaction_graph(num_species, p=0.01):
     # Different rows - different reactions
     stoichiometric_matrix = generate_stoichiometric_matrix(num_species)
     
-    G = nx.Graph()
-    species = [f's{i+1}' for i in range(num_species)]
-    G.add_nodes_from(species, bipartite='species')
+    rxn_networks = set()
+    for i in tqdm(range(max_num_iter)):
+        num_rxn_nodes = random.randint(5, 10)
+        G, species, reactions, network_code = generate_random_rxn_network(stoichiometric_matrix, 
+                                                                                 num_rxn_nodes, 
+                                                                                 connected=True
+                                                                                 )
+        # here unique_network_code is hashable rxn network identifier
+
+        rxn_network_dict = {
+            'G': G,
+            'species': species,
+            'reactions': reactions,
+        }
+
+        network_code_str = "_".join([str(x) for x in network_code])
+
+        G.graph['network_code'] = network_code_str
+        
+        if not save_path is None:
+            # TODO save network itself, network_code, species and reactions.
+            if not os.path.exists(save_path):
+                raise ValueError(f'dir doesnt exist: {save_path}')
+            else:
+                if not network_code_str in rxn_networks:
+                    rxn_networks.add(network_code_str)
+
+                    # save
+                    filepath = os.path.join(save_path, f"{network_code_str}.graphml")
+                    nx.write_graphml(G, filepath)
+                    # print(f'saved to: {filepath}')
+    print()
+    print(f'Sampled {len(rxn_networks)} unique rxn networks \n')
     
-    reactions = []
-    reaction_counter = 1
-    for row in stoichiometric_matrix:
-        if random.random() < p:
+
+
+
+def generate_random_rxn_network(stoichiometric_matrix, q, connected=False):
+    """
+    Generates a bipartite graph corresponding to a reaction network.
+    
+    Parameters:
+    - stoichiometric_matrix: np ndarray, exhaustive list of reaction networks
+    
+    Returns:
+    - G: NetworkX Graph object
+    - species: list of species node labels
+    - reactions: list of reaction node labels
+    - activated_rxn_indeces: tuple of activated rxn_indeces, this is needed to check if two networks are identical or not.
+    
+    """
+
+    
+
+    if connected:
+        num_nodes = len(stoichiometric_matrix[0]) - 1
+
+        while num_nodes != len(stoichiometric_matrix[0]):
+            G, species, reactions, activated_rxn_indeces = generate_random_rxn_network(stoichiometric_matrix, q, connected=False)
+            num_nodes = len(species)
+    
+    else:
+        num_species = len(stoichiometric_matrix[0])
+    
+        G = nx.Graph()
+        species = [f's{i+1}' for i in range(num_species)]
+        G.add_nodes_from(species, bipartite='species')
+        
+        rxn_indeces = list(range(len(stoichiometric_matrix)))
+
+        activated_rxn_indeces = random.sample(rxn_indeces, q)
+        activated_rxn_indeces = sorted(activated_rxn_indeces) # this is needed so that we don't sample identical rxn networks
+
+        reactions = []
+        reaction_counter = 1
+        for row_idx in activated_rxn_indeces:
+            row = stoichiometric_matrix[row_idx]
             r = f'r{reaction_counter}'
             reactions.append(r)
             G.add_node(r, bipartite='reactions')
@@ -46,14 +116,15 @@ def generate_reaction_graph(num_species, p=0.01):
             for i in nonzero_indices[0]:
                 G.add_edge(r, f's{i+1}', stoich_coeff=row[i])
             reaction_counter += 1
-            
-    # Remove isolated species nodes
-    isolated_nodes = [node for node in species if G.degree(node) == 0]
-    G.remove_nodes_from(isolated_nodes)
-    # Update the species list to reflect only non-isolated species
-    species = [node for node in species if node not in isolated_nodes]
+                
+        # Remove isolated species nodes
+        isolated_nodes = [node for node in species if G.degree(node) == 0]
+        G.remove_nodes_from(isolated_nodes)
+
+        # Update the species list to reflect only non-isolated species
+        species = [node for node in species if node not in isolated_nodes]
     
-    return G, species, reactions
+    return G, species, reactions, tuple(activated_rxn_indeces)
 
 def draw_reaction_graph(G, species, reactions):
     """
@@ -97,6 +168,18 @@ def draw_reaction_graph(G, species, reactions):
     plt.axis('off')
     plt.show()
 
-# Example usage:
-G, species, reactions = generate_reaction_graph(10, p=0.0003)
-draw_reaction_graph(G, species, reactions)
+def main():
+    # Example usage:
+    num_iters = 3000
+    num_species = 10
+
+    SAVE_DIR = '/mnt/nvme2n1/reaction-networks/generated_networks'
+
+    print(f'num of species = {num_iters}')
+    print(f'max num of iterations = {num_iters}', '\n')
+    
+    generate_many_networks(num_species, num_iters, save_path=SAVE_DIR)
+    
+
+if __name__ == "__main__":
+    main()
