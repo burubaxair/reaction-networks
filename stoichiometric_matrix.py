@@ -12,8 +12,8 @@ def generate_stoichiometric_matrix(k=10):
     Returns:
     np.ndarray: The stoichiometric matrix (dense) with dtype int8.
     """
-    if k < 6:  # Check input validity
-        raise ValueError("k must be at least 6")  # e.g., k=5 raises error
+    if k < 2:  # Check input validity
+        raise ValueError("k must be at least 2")  # e.g., k=5 raises error
     
     reaction_bag = [  # Define reactions: (m, coeffs) where m is # of non-zeros, coeffs are stoichiometric coefficients
         (2, [-1, 1]),          # Reaction 1: e.g., [-1, 1] in 2 positions
@@ -32,6 +32,10 @@ def generate_stoichiometric_matrix(k=10):
         (4, [-2, -1, 1, 2]),   # Reaction 14
         (5, [-2, -1, 1, 1, 1]) # Reaction 15
     ]
+
+    # Filter reaction_bag if k < 6
+    if k < 6:
+        reaction_bag = [r for r in reaction_bag if r[0] <= k]
     
     all_vectors = set()  # Collect all unique candidate vectors as tuples
     
@@ -80,17 +84,17 @@ def generate_stoichiometric_matrix(k=10):
     return matrix
 
 def main():
-    for k in range(6,16):
+    for k in range(2,16):
         matrix = generate_stoichiometric_matrix(k=k)  
     
         # Print matrix statistics
         print(f"Matrix: shape {matrix.shape}, dtype {matrix.dtype}")
         density = np.count_nonzero(matrix) / matrix.size
-        print(f"Density: {density:.4f} ({100*density:.2f}%)")
+        # print(f"Density: {density:.4f} ({100*density:.2f}%)")
         
-        np.save(f'stoichiometric_matrices/stoichiometric_matrix_{k}.npy', matrix)
-        np.savetxt(f'stoichiometric_matrices/stoichiometric_matrix_{k}.csv', matrix, delimiter=' ', fmt='%d')
-        print(f"Saved to 'stoichiometric_matrix_{k}.npy', 'stoichiometric_matrix_{k}.csv'")
+        # np.save(f'stoichiometric_matrices/stoichiometric_matrix_{k}.npy', matrix)
+        # np.savetxt(f'stoichiometric_matrices/stoichiometric_matrix_{k}.csv', matrix, delimiter=' ', fmt='%d')
+        # print(f"Saved to 'stoichiometric_matrix_{k}.npy', 'stoichiometric_matrix_{k}.csv'")
 
 if __name__ == "__main__":
     main()
