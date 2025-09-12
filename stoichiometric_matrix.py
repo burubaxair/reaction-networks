@@ -13,7 +13,7 @@ def generate_stoichiometric_matrix(k=10):
     np.ndarray: The stoichiometric matrix (dense) with dtype int8.
     """
     if k < 2:  # Check input validity
-        raise ValueError("k must be at least 2")  # e.g., k=5 raises error
+        raise ValueError("k must be at least 2") 
     
     reaction_bag = [  # Define reactions: (m, coeffs) where m is # of non-zeros, coeffs are stoichiometric coefficients
         (2, [-1, 1]),          # Reaction 1: e.g., [-1, 1] in 2 positions
