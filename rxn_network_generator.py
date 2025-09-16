@@ -20,7 +20,7 @@ def generate_random_rxn_network(stoichiometric_matrix, p=0.01):
         - network_code: string composed of indices of sampled reaction nodes from the stoichiometric_matrix
     """
 
-    num_species = stoichiometric_matrix.shape[1]
+    num_species = stoichiometric_matrix.shape[1] if stoichiometric_matrix.size > 0 else 0
     G = nx.Graph()
     species = [f's{i+1}' for i in range(num_species)]
     G.add_nodes_from(species, bipartite='species')
@@ -61,9 +61,14 @@ def generate_random_network_fixed_num_rxns(stoichiometric_matrix, q):
     Returns:
     - G: NetworkX Graph object having a graph-level attribute:
         - network_code: string composed of indices of sampled reaction nodes from the stoichiometric_matrix
+    Raises:
+    - ValueError: If q exceeds the number of possible reactions
     """
 
-    num_reactions, num_species = stoichiometric_matrix.shape
+    num_reactions, num_species = stoichiometric_matrix.shape if stoichiometric_matrix.size > 0 else (0, 0)
+    if q > num_reactions:
+        raise ValueError("q cannot exceed number of possible reactions")
+        
     G = nx.Graph()
     species = [f's{i+1}' for i in range(num_species)]
     G.add_nodes_from(species, bipartite='species')
@@ -100,7 +105,7 @@ def remove_isolated_species(G):
         - network_code: string composed of indices of sampled reaction nodes from the stoichiometric_matrix
     
     Returns:
-        The modified graph with isolated species nodes removed
+        None (modifies graph in-place)
     """
 
     species = set(n for n, d in G.nodes(data=True) if d['bipartite'] == 'species')
@@ -128,7 +133,7 @@ def regenerate_until_connected(generator, *gen_args, max_attempts=1000, **gen_kw
     """
     for i in range(max_attempts):
         G = generator(*gen_args, **gen_kwargs)
-        if nx.is_connected(G):
+        if len(G) == 0 or nx.is_connected(G):  # Empty graph is considered valid
             print('number of attempts:', i+1)
             return G
     raise ValueError(f"Failed to generate a connected graph after {max_attempts} attempts")
