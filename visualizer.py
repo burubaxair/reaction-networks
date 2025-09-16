@@ -3,29 +3,38 @@ import numpy as np
 import networkx as nx
 from networkx.algorithms import bipartite
 
+import matplotlib.pyplot as plt
+import numpy as np
+
 def plot_conc_time(sol, species, show=True, filename=None):
     """
-    Plot concentration vs. time.
-    
+    Plot concentration vs time for each species.
+
     Parameters:
-    - sol: solution object from solve_ivp
-    - species: list of species names
-    - filename: Optional string, if provided, save figure to this file
+    sol: object with attributes t (1D array) and y (2D array, species x time)
+    species: list of species names
+    show: bool, whether to display the plot
+    filename: str, optional file path to save the plot
     """
-    plt.figure(figsize=(10, 6))
+    # Validate inputs
+    if not hasattr(sol, 't') or not hasattr(sol, 'y'):
+        raise AttributeError("Solution object must have 't' and 'y' attributes")
+    
+    plt.figure()
     for i, sp in enumerate(species):
-        plt.plot(sol.t, sol.y[i], label=f'[{sp}]')
+        plt.plot(sol.t, sol.y[i], label=sp)
+    
     plt.xlabel('Time')
     plt.ylabel('Concentration')
-    plt.title('Concentration Profiles for the Reaction Network')
     plt.legend()
     plt.grid(True)
-
-    if filename is not None:
-        plt.savefig(filename, dpi=300, bbox_inches='tight')
+    
+    if filename:
+        plt.savefig(filename)
+    
     if show:
         plt.show()
-        
+    
     plt.close()
 
 
@@ -82,6 +91,11 @@ def print_graph(graph):
     graph: nx.Graph, the NetworkX bipartite graph.
     """
     
+    # Handle empty graph case
+    if graph.number_of_nodes() == 0:
+        print("Error: Could not determine bipartite node sets: Graph is empty")
+        return
+    
     # Check if the graph is bipartite
     if not bipartite.is_bipartite(graph):
         print("Warning: This graph is not bipartite!")
@@ -95,35 +109,54 @@ def print_graph(graph):
     else:
         print("Graph Attributes: None")
     
-    # Get bipartite node sets
-    try:
-        set1, set2 = bipartite.sets(graph)
-        # Determine which set is "reactions" and which is "species"
-        # Check if nodes have a 'bipartite' attribute or other indicator
-        sample_node = next(iter(graph.nodes(data=True)))[1]
-        if 'bipartite' in sample_node:
-            # Assume bipartite=0 is reactions, bipartite=1 is species
-            reactions_set = set1 if any(graph.nodes[n].get('bipartite') == 0 for n in set1) else set2
-            species_set = set2 if reactions_set == set1 else set1
-        else:
-            # If no bipartite attribute, check for 'type' or 'role' attributes
-            reactions_set = set1
-            species_set = set2
-            for node, attrs in graph.nodes(data=True):
-                node_type = attrs.get('type', attrs.get('role', ''))
-                if node_type.lower() == 'reactions' and node in species_set:
-                    reactions_set, species_set = species_set, set1
-                    break
-                elif node_type.lower() == 'species' and node in reactions_set:
-                    reactions_set, species_set = species_set, set1
-                    break
-        
-        print("\n=== Bipartite Node Sets ===")
-        print(f"reactions: {sorted(reactions_set)}")
-        print(f"species: {sorted(species_set)}")
-    except nx.NetworkXError as e:
-        print("Error: Could not determine bipartite node sets:", e)
-        return
+    # Collect bipartite sets directly from node attributes if present (handles disconnected graphs)
+    reactions_set = None
+    species_set = None
+    has_bipartite_attr = any('bipartite' in d for n, d in graph.nodes(data=True))
+    if has_bipartite_attr:
+        reactions_set = set()
+        species_set = set()
+        for n, d in graph.nodes(data=True):
+            bip = d.get('bipartite')
+            if isinstance(bip, (int, str)):
+                bip_lower = bip.lower() if isinstance(bip, str) else bip
+                if bip_lower == 0 or bip_lower == 'reactions':
+                    reactions_set.add(n)
+                elif bip_lower == 1 or bip_lower == 'species':
+                    species_set.add(n)
+        # Only use if complete (non-empty sets); otherwise fallback
+        if not (reactions_set and species_set):
+            has_bipartite_attr = False
+
+    if not has_bipartite_attr:
+        # Fallback to bipartite.sets
+        try:
+            set1, set2 = bipartite.sets(graph)
+            # Determine which set is "reactions" and which is "species"
+            sample_node = next(iter(graph.nodes(data=True)))[1]
+            if 'bipartite' in sample_node:
+                # Assume bipartite=0 is reactions, bipartite=1 is species
+                reactions_set = set1 if any(graph.nodes[n].get('bipartite') == 0 for n in set1) else set2
+                species_set = set2 if reactions_set == set1 else set1
+            else:
+                # If no bipartite attribute, check for 'type' or 'role' attributes
+                reactions_set = set1
+                species_set = set2
+                for node, attrs in graph.nodes(data=True):
+                    node_type = attrs.get('type', attrs.get('role', ''))
+                    if node_type.lower() == 'reactions' and node in species_set:
+                        reactions_set, species_set = species_set, set1
+                        break
+                    elif node_type.lower() == 'species' and node in reactions_set:
+                        reactions_set, species_set = species_set, set1
+                        break
+        except (nx.NetworkXError, nx.NetworkXPointlessConcept) as e:
+            print(f"Error: Could not determine bipartite node sets: {e}")
+            return
+    
+    print("\n=== Bipartite Node Sets ===")
+    print(f"reactions: {sorted(reactions_set)}")
+    print(f"species: {sorted(species_set)}")
     
     sorted_edges = []
     for source, target, attrs in graph.edges(data=True):
@@ -145,4 +178,3 @@ def print_graph(graph):
             print(f"({source}, {target}): {values_str}")
         else:
             print(f"({source}, {target}): No attributes")
-
