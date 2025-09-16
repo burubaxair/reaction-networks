@@ -1,5 +1,5 @@
 import networkx as nx
-import numpy as np 
+import numpy as np
 import json
 from networkx.readwrite import json_graph
 import pickle
@@ -11,17 +11,23 @@ def save_network(graph, base_filename, *formats):
     
     Parameters:
     - graph: NetworkX graph object to save
-    - formats: Variable number of format strings (e.g., 'gml', 'graphml', 'json', 'pickle')
+    - formats: Variable number of format strings (e.g., 'gml', 'graphml', 'json', 'pkl')
     - base_filename: Base name for output files (without extension)
     """
     # Supported formats
-    valid_formats = {'gml', 'graphml', 'json', 'pickle'}
+    valid_formats = {'gml', 'graphml', 'json', 'pkl'}
     
     # Validate input formats
     formats = [f.lower() for f in formats]
     invalid_formats = set(formats) - valid_formats
     if invalid_formats:
         raise ValueError(f"Invalid formats: {invalid_formats}. Supported formats: {valid_formats}")
+    
+    # Convert base_filename to string and normalize path
+    base_filename = os.path.normpath(str(base_filename))
+    
+    # Ensure output directory exists
+    os.makedirs(os.path.dirname(base_filename) or '.', exist_ok=True)
     
     # Create a copy of the graph to modify attributes
     H = graph.copy()
@@ -38,18 +44,25 @@ def save_network(graph, base_filename, *formats):
     
     # Save in each specified format
     for fmt in formats:
-        if fmt == 'gml':
-            nx.write_gml(H, f"{base_filename}.gml")
-        elif fmt == 'graphml':
-            nx.write_graphml(H, f"{base_filename}.graphml")
-        elif fmt == 'json':
-            data = json_graph.node_link_data(H, edges="edges")  # Explicitly set edges="edges"
-            with open(f"{base_filename}.json", "w") as f:
-                json.dump(data, f, indent=2)
-        elif fmt == 'pickle':
-            with open(f"{base_filename}.pkl", "wb") as f:
-                pickle.dump(graph, f)  # Pickle can handle np.int8, so use original graph
-
+        output_file = f"{base_filename}.{fmt}"
+        try:
+            if fmt == 'gml':
+                nx.write_gml(H, output_file)
+            elif fmt == 'graphml':
+                nx.write_graphml(H, output_file)
+            elif fmt == 'json':
+                data = json_graph.node_link_data(H, edges="edges")
+                with open(output_file, "w") as f:
+                    json.dump(data, f, indent=2)
+            elif fmt == 'pkl':
+                with open(output_file, "wb") as f:
+                    pickle.dump(graph, f)
+                    f.flush()  # Ensure file is written
+                # Verify file was created
+                if not os.path.exists(output_file):
+                    raise IOError(f"Pickle file {output_file} was not created")
+        except Exception as e:
+            raise IOError(f"Failed to save graph in {fmt} format to {output_file}: {str(e)}")
 
 def conc_csv(sol, species, csvfile):
     """
@@ -60,7 +73,24 @@ def conc_csv(sol, species, csvfile):
     - species: list of species names
     - csvfile: csv file where to save concentrations and time
     """
-
-    data = np.column_stack((sol.t, sol.y.T))
-    header = 'time,' + ','.join(f'{sp}' for sp in species)
-    np.savetxt(csvfile, data, delimiter=',', header=header, fmt='%.6f')
+    if not species:
+        raise ValueError("Species list cannot be empty")
+    if not hasattr(sol, 't') or not hasattr(sol, 'y'):
+        raise ValueError("Solution object must have 't' and 'y' attributes")
+    if len(species) != sol.y.shape[0]:
+        raise ValueError(f"Number of species ({len(species)}) does not match solution dimensions ({sol.y.shape[0]})")
+    if len(sol.t) != sol.y.shape[1]:
+        raise ValueError("Number of time points does not match solution array length")
+    
+    # Convert csvfile to string and normalize path
+    csvfile = os.path.normpath(str(csvfile))
+    
+    # Ensure output directory exists
+    os.makedirs(os.path.dirname(csvfile) or '.', exist_ok=True)
+    
+    try:
+        data = np.column_stack((sol.t, sol.y.T))
+        header = 'time,' + ','.join(f'{sp}' for sp in species)
+        np.savetxt(csvfile, data, delimiter=',', header=header, fmt='%.6f')
+    except (OSError, PermissionError) as e:
+        raise IOError(f"Failed to save CSV file: {str(e)}")

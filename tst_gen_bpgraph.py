@@ -22,9 +22,11 @@ stoichiometric_matrix = generate_stoichiometric_matrix(num_species)
 
 # G = nx.read_gml("tst_nets/91_5945_6314_10443_11950.gml")
 # G = nx.read_gml("tst_nets/481_599_689.gml")
+# G = nx.read_gml("tst_nets/623_701_826.gml")
 
 # G = nx.read_graphml("tst_nets/91_5945_6314_10443_11950.graphml")
 # G = nx.read_graphml("tst_nets/481_599_689.graphml")
+# G = nx.read_graphml("tst_nets/623_701_826.graphml")
 
 # with open("tst_nets/91_5945_6314_10443_11950.json", "r") as f:
 # 	data = json.load(f)
@@ -32,16 +34,21 @@ stoichiometric_matrix = generate_stoichiometric_matrix(num_species)
 # with open("tst_nets/481_599_689.json", "r") as f:
 # 	data = json.load(f)
 # 	G = json_graph.node_link_graph(data, edges="edges")
+# with open("tst_nets/623_701_826.json", "r") as f:
+# 	data = json.load(f)
+# 	G = json_graph.node_link_graph(data, edges="edges")
 
 # with open("tst_nets/91_5945_6314_10443_11950.pkl", "rb") as f:
 # 	G = pickle.load(f)
-with open("tst_nets/481_599_689.pkl", "rb") as f:
+# with open("tst_nets/481_599_689.pkl", "rb") as f:
+# 	G = pickle.load(f)
+with open("tst_nets/623_701_826.pkl", "rb") as f:
 	G = pickle.load(f)
 
 network_code = G.graph['network_code']
 print('network code', network_code)
 
-# save_network(G, 'tst_nets/'+network_code, 'gml', 'graphml', 'json', 'pickle')
+# save_network(G, 'tst_nets/'+network_code, 'gml', 'graphml', 'json', 'pkl')
 
 print_graph(G)
 draw_reaction_graph(G)
