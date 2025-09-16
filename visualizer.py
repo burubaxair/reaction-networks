@@ -11,10 +11,10 @@ def plot_conc_time(sol, species, show=True, filename=None):
     Plot concentration vs time for each species.
 
     Parameters:
-    sol: object with attributes t (1D array) and y (2D array, species x time)
-    species: list of species names
-    show: bool, whether to display the plot
-    filename: str, optional file path to save the plot
+    - sol: object with attributes t (1D array) and y (2D array, species x time)
+    - species: list of species names
+    - show: bool, whether to display the plot
+    - filename: str, optional file path to save the plot
     """
     # Validate inputs
     if not hasattr(sol, 't') or not hasattr(sol, 'y'):
@@ -88,7 +88,7 @@ def print_graph(graph):
     Print a NetworkX bipartite graph with node sets 'reactions' and 'species'.
     
     Parameters:
-    graph: nx.Graph, the NetworkX bipartite graph.
+    - raph: nx.Graph, the NetworkX bipartite graph.
     """
     
     # Handle empty graph case
