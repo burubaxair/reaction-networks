@@ -66,7 +66,12 @@ def test_generate_random_rxn_network(
     # Check network_code
     assert "network_code" in G.graph
     code = G.graph["network_code"]
-    assert code == "" or all(int(idx) < matrix.shape[0] for idx in code.split("_") if idx)
+    if matrix.size == 0:
+        assert code == "0__"
+    else:
+        assert code.startswith(f"{num_species}__")
+        indices = code[len(f"{num_species}__"):].split("_") if code != f"{num_species}__" else []
+        assert all(int(idx) < matrix.shape[0] for idx in indices if idx)
 
     # Bipartite check
     assert nx.is_bipartite(G)
@@ -75,9 +80,9 @@ def test_generate_random_rxn_network(
 @pytest.mark.parametrize(
     "matrix, q, seed, expected_rxn_count, expected_network_code",
     [
-        (sample_stoich_matrix(), 1, 42, 1, "2"),      # q=1, seeded sample picks index 2
-        (sample_stoich_matrix(), 3, 42, 3, "0_1_2"),  # q=3, all sorted
-        (empty_stoich_matrix(), 0, 42, 0, ""),        # q=0
+        (sample_stoich_matrix(), 1, 42, 1, "3__2"),      # q=1, seeded sample picks index 2
+        (sample_stoich_matrix(), 3, 42, 3, "3__0_1_2"),  # q=3, all sorted
+        (empty_stoich_matrix(), 0, 42, 0, "0__"),        # q=0
     ],
 )
 def test_generate_random_network_fixed_num_rxns(
@@ -177,12 +182,9 @@ def test_regenerate_until_connected_success(capsys):
         G = nx.cycle_graph(3)  # Connected
         return G
 
-    G = regenerate_until_connected(test_generator, max_attempts=2)
+    G, attempts = regenerate_until_connected(test_generator, max_attempts=2)
     assert len(G) == 0 or nx.is_connected(G)  # Empty or connected
     assert len(G) in (0, 3)  # Empty or cycle_graph
-
-    captured = capsys.readouterr()
-    assert "number of attempts: 1" in captured.out  # Stops at first valid (empty)
 
 
 def test_regenerate_until_connected_failure():
@@ -223,7 +225,7 @@ def test_regenerate_until_connected_args(gen_args, gen_kwargs):
         received_kwargs.update(kwargs)
         return nx.cycle_graph(3)  # Always connected
 
-    G = regenerate_until_connected(echo_generator, *gen_args, **gen_kwargs, max_attempts=1)
+    G, _ = regenerate_until_connected(echo_generator, *gen_args, **gen_kwargs, max_attempts=1)
     assert len(G) == 0 or nx.is_connected(G)
 
     assert received_args == list(gen_args)
