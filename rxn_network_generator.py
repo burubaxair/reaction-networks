@@ -40,7 +40,7 @@ def generate_random_rxn_network(stoichiometric_matrix, p=0.01):
                 G.add_edge(r, f's{i+1}', stoich_coeff=row[i])
             reaction_counter += 1
             
-    G.graph['network_code'] = "_".join([str(x) for x in network_code_list])
+    G.graph['network_code'] = str(num_species) + "__" + "_".join([str(x) for x in network_code_list])
     
     return G
 
@@ -90,7 +90,7 @@ def generate_random_network_fixed_num_rxns(stoichiometric_matrix, q):
             G.add_edge(r, f's{i+1}', stoich_coeff=row[i])
         reaction_counter += 1
 
-    G.graph['network_code'] = "_".join([str(x) for x in activated_rxn_indices])
+    G.graph['network_code'] = str(num_species) + "__" + "_".join([str(x) for x in activated_rxn_indices])
     
     return G
 
@@ -134,6 +134,6 @@ def regenerate_until_connected(generator, *gen_args, max_attempts=1000, **gen_kw
     for i in range(max_attempts):
         G = generator(*gen_args, **gen_kwargs)
         if len(G) == 0 or nx.is_connected(G):  # Empty graph is considered valid
-            print('number of attempts:', i+1)
-            return G
+            # print('number of attempts:', i+1)
+            return G, i+1
     raise ValueError(f"Failed to generate a connected graph after {max_attempts} attempts")

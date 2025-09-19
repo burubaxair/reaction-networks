@@ -7,10 +7,13 @@ def generate_stoichiometric_matrix(k=10):
     ensuring no duplicates and excluding both a vector and its negative.
     
     Parameters:
-    k (int): Number of species nodes, must be at least 6. Default 10.
+    k: int, number of species nodes, must be at least 2. Default 10.
     
     Returns:
-    np.ndarray: The stoichiometric matrix (dense) with dtype int8.
+    np.ndarray: the stoichiometric matrix with dtype int8.
+
+    Raises:
+    - ValueError: if num_species < 2
     """
     if k < 2:  # Check input validity
         raise ValueError("k must be at least 2") 
