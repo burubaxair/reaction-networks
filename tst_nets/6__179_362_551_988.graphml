@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"><key id="d2" for="edge" attr.name="stoich_coeff" attr.type="long"/>
+<key id="d1" for="node" attr.name="bipartite" attr.type="string"/>
+<key id="d0" for="graph" attr.name="network_code" attr.type="string"/>
+<graph edgedefault="undirected"><data key="d0">6__179_362_551_988</data>
+<node id="s1">
+  <data key="d1">species</data>
+</node>
+<node id="s2">
+  <data key="d1">species</data>
+</node>
+<node id="s3">
+  <data key="d1">species</data>
+</node>
+<node id="s5">
+  <data key="d1">species</data>
+</node>
+<node id="s6">
+  <data key="d1">species</data>
+</node>
+<node id="r1">
+  <data key="d1">reactions</data>
+</node>
+<node id="r2">
+  <data key="d1">reactions</data>
+</node>
+<node id="r3">
+  <data key="d1">reactions</data>
+</node>
+<node id="r4">
+  <data key="d1">reactions</data>
+</node>
+<edge source="s1" target="r3">
+  <data key="d2">1</data>
+</edge>
+<edge source="s1" target="r4">
+  <data key="d2">2</data>
+</edge>
+<edge source="s2" target="r1">
+  <data key="d2">1</data>
+</edge>
+<edge source="s2" target="r2">
+  <data key="d2">2</data>
+</edge>
+<edge source="s2" target="r3">
+  <data key="d2">-1</data>
+</edge>
+<edge source="s2" target="r4">
+  <data key="d2">-1</data>
+</edge>
+<edge source="s3" target="r1">
+  <data key="d2">-1</data>
+</edge>
+<edge source="s3" target="r2">
+  <data key="d2">-1</data>
+</edge>
+<edge source="s5" target="r1">
+  <data key="d2">-2</data>
+</edge>
+<edge source="s5" target="r3">
+  <data key="d2">1</data>
+</edge>
+<edge source="s6" target="r1">
+  <data key="d2">2</data>
+</edge>
+<edge source="s6" target="r2">
+  <data key="d2">1</data>
+</edge>
+<edge source="s6" target="r3">
+  <data key="d2">1</data>
+</edge>
+<edge source="s6" target="r4">
+  <data key="d2">-2</data>
+</edge>
+</graph></graphml>

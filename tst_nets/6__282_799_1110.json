@@ -1,0 +1,117 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "network_code": "6__282_799_1110"
+  },
+  "nodes": [
+    {
+      "bipartite": "species",
+      "id": "s1"
+    },
+    {
+      "bipartite": "species",
+      "id": "s2"
+    },
+    {
+      "bipartite": "species",
+      "id": "s3"
+    },
+    {
+      "bipartite": "species",
+      "id": "s4"
+    },
+    {
+      "bipartite": "species",
+      "id": "s5"
+    },
+    {
+      "bipartite": "species",
+      "id": "s6"
+    },
+    {
+      "bipartite": "reactions",
+      "id": "r1"
+    },
+    {
+      "bipartite": "reactions",
+      "id": "r2"
+    },
+    {
+      "bipartite": "reactions",
+      "id": "r3"
+    }
+  ],
+  "edges": [
+    {
+      "stoich_coeff": 1,
+      "source": "s1",
+      "target": "r2"
+    },
+    {
+      "stoich_coeff": 2,
+      "source": "s1",
+      "target": "r3"
+    },
+    {
+      "stoich_coeff": 1,
+      "source": "s2",
+      "target": "r1"
+    },
+    {
+      "stoich_coeff": 1,
+      "source": "s2",
+      "target": "r3"
+    },
+    {
+      "stoich_coeff": 1,
+      "source": "s3",
+      "target": "r1"
+    },
+    {
+      "stoich_coeff": 2,
+      "source": "s3",
+      "target": "r2"
+    },
+    {
+      "stoich_coeff": -1,
+      "source": "s3",
+      "target": "r3"
+    },
+    {
+      "stoich_coeff": -2,
+      "source": "s4",
+      "target": "r1"
+    },
+    {
+      "stoich_coeff": -1,
+      "source": "s4",
+      "target": "r2"
+    },
+    {
+      "stoich_coeff": -1,
+      "source": "s4",
+      "target": "r3"
+    },
+    {
+      "stoich_coeff": -1,
+      "source": "s5",
+      "target": "r2"
+    },
+    {
+      "stoich_coeff": -1,
+      "source": "s5",
+      "target": "r3"
+    },
+    {
+      "stoich_coeff": 1,
+      "source": "s6",
+      "target": "r1"
+    },
+    {
+      "stoich_coeff": -1,
+      "source": "s6",
+      "target": "r2"
+    }
+  ]
+}
