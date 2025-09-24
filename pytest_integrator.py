@@ -1,7 +1,9 @@
 import pytest
 import numpy as np
+import networkx as nx
+import math
 from scipy.integrate import solve_ivp
-from integrator import elementary_reaction, create_ode_system, solve_ode_system 
+from integrator import elementary_reaction, create_ode_system, solve_ode_system, graph2ode
 
 # ================================= Test elementary_reaction =================================
 
@@ -348,57 +350,6 @@ def test_create_ode_system_mass_conservation():
     assert abs(sum(dydt)) < 1e-10, f"Expected sum(dcdt) = 0 for mass conservation, got {sum(dydt)}"
 
 # ================================= Test solve_ode_system =================================
-# def test_solve_ode_system_simple():
-#     reactions = [
-#         {
-#             'reactants': {'A': 1},
-#             'products': {'B': 1},
-#             'k_forward': 1.0,
-#             'k_reverse': 0.0
-#         }
-#     ]
-#     ode_func, species = create_ode_system(reactions)
-#     initial_conc = {'A': 1.0, 'B': 0.0}
-#     t_span = (0.0, 1.0)
-#     sol = solve_ode_system(ode_func, species, initial_conc, first_step=0.01, max_step=0.1, rtol=1e-6, atol=1e-8, t_span=t_span)
-    
-#     assert sol.success, "Solver failed to converge"
-#     assert sol.y.shape == (2, 200), f"Expected shape (2, 200), got {sol.y.shape}"
-#     assert all(sol.y[0, :] >= 0), "Concentrations should be non-negative"
-#     assert all(sol.y[1, :] >= 0), "Concentrations should be non-negative"
-#     # Check conservation: [A] + [B] ≈ 1.0
-#     total_conc = sol.y[0, :] + sol.y[1, :]
-#     assert all(abs(total_conc - 1.0) < 1e-5), "Mass conservation violated"
-
-# def test_solve_ode_system_invalid_initial_conc():
-#     reactions = [
-#         {
-#             'reactants': {'A': 1},
-#             'products': {'B': 1},
-#             'k_forward': 1.0,
-#             'k_reverse': 0.0
-#         }
-#     ]
-#     ode_func, species = create_ode_system(reactions)
-#     initial_conc = {'A': -1.0, 'B': 0.0}  # Negative concentration
-#     t_span = (0.0, 1.0)
-#     sol = solve_ode_system(ode_func, species, initial_conc, first_step=0.01, max_step=0.1, rtol=1e-6, atol=1e-8, t_span=t_span)
-#     assert all(sol.y[0, :] >= 0), "Negative initial concentration should be handled (non-negative output)"
-
-# def test_solve_ode_system_invalid_t_span():
-#     reactions = [
-#         {
-#             'reactants': {'A': 1},
-#             'products': {'B': 1},
-#             'k_forward': 1.0,
-#             'k_reverse': 0.0
-#         }
-#     ]
-#     ode_func, species = create_ode_system(reactions)
-#     initial_conc = {'A': 1.0, 'B': 0.0}
-#     t_span = (1.0, 0.0)  # Invalid: t_start > t_end
-#     with pytest.raises(ValueError, match="t_span must have t_start < t_end"):
-#         solve_ode_system(ode_func, species, initial_conc, first_step=0.01, max_step=0.1, rtol=1e-6, atol=1e-8, t_span=t_span)
 
 # Helper to create a simple reaction system for testing
 def get_simple_reaction():
@@ -733,3 +684,259 @@ def test_solve_ode_system(reactions, species, initial_conc, t_span, t_eval, firs
             for i, conc in enumerate(expected['constant_conc']):
                 assert all(abs(sol.y[i, :] - conc) < 1e-5), f"Expected constant concentration {conc} for species {i}"
 
+# ================================= graph2ode =================================
+
+# Helper function to create a bipartite graph for testing
+def create_test_graph(species, reactions, edges):
+    G = nx.Graph()
+    for s in species:
+        G.add_node(s, bipartite='species')
+    for r in reactions:
+        G.add_node(r, bipartite='reactions')
+    for edge in edges:
+        G.add_edge(edge[0], edge[1], stoich_coeff=edge[2])
+    return G
+
+# Test valid cases for graph2ode
+@pytest.mark.parametrize(
+    "graph, reaction_constants_dict, reaction_orders_dict, y, expected_dydt, expected_species, test_id",
+    [
+        # Test 1: Single reaction A -> B
+        (
+            create_test_graph(
+                species=['A', 'B'],
+                reactions=['r1'],
+                edges=[('r1', 'A', -1), ('r1', 'B', 1)]
+            ),
+            {'r1': (1.0, 0.0)},
+            {'A': 1, 'B': 1},
+            [1.0, 0.0],  # [A] = 1.0, [B] = 0.0
+            [-1.0, 1.0],  # d[A]/dt = -k_f*[A], d[B]/dt = k_f*[A]
+            ['A', 'B'],
+            "A -> B"
+        ),
+        # Test 2: Reversible reaction A <=> B
+        (
+            create_test_graph(
+                species=['A', 'B'],
+                reactions=['r1'],
+                edges=[('r1', 'A', -1), ('r1', 'B', 1)]
+            ),
+            {'r1': (2.0, 1.0)},
+            {'A': 1, 'B': 1},
+            [1.0, 0.5],  # [A] = 1.0, [B] = 0.5
+            [-(2.0 * 1.0 - 1.0 * 0.5), 2.0 * 1.0 - 1.0 * 0.5],  # d[A]/dt = -(k_f * [A] - k_r * [B]), d[B]/dt = k_f * [A] - k_r * [B]
+            ['A', 'B'],
+            "A <=> B"
+        ),
+        # Test 3: Reaction 2A -> B with higher order
+        (
+            create_test_graph(
+                species=['A', 'B'],
+                reactions=['r1'],
+                edges=[('r1', 'A', -2), ('r1', 'B', 1)]
+            ),
+            {'r1': (1.0, 0.0)},
+            {'A': 2, 'B': 1},  # Order 2 for A
+            [2.0, 0.0],  # [A] = 2.0, [B] = 0.0
+            [-2 * 1.0 * 2.0**2, 1.0 * 2.0**2],  # d[A]/dt = -2 * k_f * [A]^2, d[B]/dt = k_f * [A]^2
+            ['A', 'B'],
+            "2A -> B"
+        ),
+        # Test 4: Two reactions: A -> B, B -> C
+        (
+            create_test_graph(
+                species=['A', 'B', 'C'],
+                reactions=['r1', 'r2'],
+                edges=[('r1', 'A', -1), ('r1', 'B', 1), ('r2', 'B', -1), ('r2', 'C', 1)]
+            ),
+            {'r1': (1.0, 0.0), 'r2': (0.5, 0.0)},
+            {'A': 1, 'B': 1, 'C': 1},
+            [1.0, 0.5, 0.0],  # [A] = 1.0, [B] = 0.5, [C] = 0.0
+            [-1.0 * 1.0, 1.0 * 1.0 - 0.5 * 0.5, 0.5 * 0.5],  # d[A]/dt = -k_f1*[A], d[B]/dt = k_f1*[A] - k_f2*[B], d[C]/dt = k_f2*[B]
+            ['A', 'B', 'C'],
+            "A -> B, B -> C"
+        ),
+        # Test 5: A + B <=> C with zero concentration
+        (
+            create_test_graph(
+                species=['A', 'B', 'C'],
+                reactions=['r1'],
+                edges=[('r1', 'A', -1), ('r1', 'B', -1), ('r1', 'C', 1)]
+            ),
+            {'r1': (1.0, 0.5)},
+            {'A': 1, 'B': 1, 'C': 1},
+            [0.0, 1.0, 0.5],  # [A] = 0.0, [B] = 1.0, [C] = 0.5
+            [-(1.0 * 0.0 * 1.0 - 0.5 * 0.5), -(1.0 * 0.0 * 1.0 - 0.5 * 0.5), 1.0 * 0.0 * 1.0 - 0.5 * 0.5],
+            ['A', 'B', 'C'],
+            "A + B <=> C, [A] = 0"
+        ),
+        # Test 6: Negative concentration
+        (
+            create_test_graph(
+                species=['A', 'B'],
+                reactions=['r1'],
+                edges=[('r1', 'A', -1), ('r1', 'B', 1)]
+            ),
+            {'r1': (1.0, 0.0)},
+            {'A': 1, 'B': 1},
+            [-1.0, 0.0],  # [A] = -1.0 (-> 0), [B] = 0.0
+            [-(1.0 * 0.0), 1.0 * 0.0],  # d[A]/dt = -k_f * max([A], 0), d[B]/dt = k_f * max([A], 0)
+            ['A', 'B'],
+            "A -> B, [A] = -1.0 (-> 0)"
+        ),
+        # Test 7: Zero rate constants
+        (
+            create_test_graph(
+                species=['A', 'B'],
+                reactions=['r1'],
+                edges=[('r1', 'A', -1), ('r1', 'B', 1)]
+            ),
+            {'r1': (0.0, 0.0)},
+            {'A': 1, 'B': 1},
+            [1.0, 0.5],  # [A] = 1.0, [B] = 0.5
+            [0.0, 0.0],  # No reaction progress
+            ['A', 'B'],
+            "k_forward=0, k_reverse=0"
+        ),
+    ],
+    ids=[
+        "A -> B",
+        "A <=> B",
+        "2A -> B",
+        "A -> B, B -> C",
+        "A + B <=> C, [A] = 0",
+        "A -> B, [A] = -1.0 (-> 0)",
+        "k_forward=0, k_reverse=0"
+    ]
+)
+def test_graph2ode_valid_cases(graph, reaction_constants_dict, reaction_orders_dict, y, expected_dydt, expected_species, test_id):
+    ode_func, species = graph2ode(graph, reaction_constants_dict, reaction_orders_dict)
+    assert species == expected_species, f"Expected species {expected_species}, got {species}"
+    dydt = ode_func(0.0, y)
+    assert all(abs(d - e) < 1e-10 for d, e in zip(dydt, expected_dydt)), f"Expected dydt {expected_dydt}, got {dydt}"
+
+# Test error cases for empty or invalid graph
+@pytest.mark.parametrize(
+    "graph, reaction_constants_dict, reaction_orders_dict, error_msg",
+    [
+        # Empty graph
+        (
+            nx.Graph(),
+            {'r1': (1.0, 0.0)},
+            {'A': 1, 'B': 1},
+            "No nodes found in the graph"
+        ),
+        # Graph with no species
+        (
+            create_test_graph(species=[], reactions=['r1'], edges=[]),
+            {'r1': (1.0, 0.0)},
+            {},
+            "There should be species in the network"
+        ),
+        # Graph with no reactions
+        (
+            create_test_graph(species=['A', 'B'], reactions=[], edges=[]),
+            {},
+            {'A': 1, 'B': 1},
+            "There should be reactions in the network"
+        ),
+    ],
+    ids=[
+        "empty_graph",
+        "no_species",
+        "no_reactions"
+    ]
+)
+def test_graph2ode_invalid_graph(graph, reaction_constants_dict, reaction_orders_dict, error_msg):
+    with pytest.raises(ValueError, match=error_msg):
+        graph2ode(graph, reaction_constants_dict, reaction_orders_dict)
+
+# Test error cases for reaction constants dictionary
+@pytest.mark.parametrize(
+    "graph, reaction_constants_dict, reaction_orders_dict, error_msg",
+    [
+        # Not a dictionary
+        (
+            create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
+            [('r1', (1.0, 0.0))],  # List instead of dict
+            {'A': 1, 'B': 1},
+            "Dictionary of reaction constants is not found"
+        ),
+        # Invalid tuple
+        (
+            create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
+            {'r1': (1.0,)},  # Single element tuple
+            {'A': 1, 'B': 1},
+            "One of reaction constants is not a tuple or not a tuple of two elements"
+        ),
+        # Non-float constant
+        (
+            create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
+            {'r1': (1.0, '0.0')},  # String instead of float
+            {'A': 1, 'B': 1},
+            "One of reaction constants is not a float"
+        ),
+        # Mismatch in reaction constants
+        (
+            create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
+            {'r2': (1.0, 0.0)},  # Wrong reaction label
+            {'A': 1, 'B': 1},
+            "Mismatch in reaction constants"
+        ),
+    ],
+    ids=[
+        "not_a_dict",
+        "invalid_tuple",
+        "non_float_constant",
+        "mismatch_reaction_constants"
+    ]
+)
+def test_graph2ode_invalid_reaction_constants(graph, reaction_constants_dict, reaction_orders_dict, error_msg):
+    with pytest.raises(ValueError, match=error_msg):
+        graph2ode(graph, reaction_constants_dict, reaction_orders_dict)
+
+# Test error cases for reaction orders dictionary
+@pytest.mark.parametrize(
+    "graph, reaction_constants_dict, reaction_orders_dict, error_msg",
+    [
+        # Not a dictionary
+        (
+            create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
+            {'r1': (1.0, 0.0)},
+            [('A', 1), ('B', 1)],  # List instead of dict
+            "Dictionary of reaction orders is not found"
+        ),
+        # Mismatch in species
+        (
+            create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
+            {'r1': (1.0, 0.0)},
+            {'A': 1},  # Missing B
+            "There should be exactly one reaction order value for every species in the network"
+        ),
+    ],
+    ids=[
+        "not_a_dict_orders",
+        "mismatch_species_orders"
+    ]
+)
+def test_graph2ode_invalid_reaction_orders(graph, reaction_constants_dict, reaction_orders_dict, error_msg):
+    with pytest.raises(ValueError, match=error_msg):
+        graph2ode(graph, reaction_constants_dict, reaction_orders_dict)
+
+# Test mass conservation
+def test_graph2ode_mass_conservation():
+    graph = create_test_graph(
+        species=['A', 'B'],
+        reactions=['r1'],
+        edges=[('r1', 'A', -1), ('r1', 'B', 1)]
+    )
+    reaction_constants_dict = {'r1': (1.0, 0.5)}
+    reaction_orders_dict = {'A': 1, 'B': 1}
+    ode_func, species = graph2ode(graph, reaction_constants_dict, reaction_orders_dict)
+    assert species == ['A', 'B'], f"Expected species ['A', 'B'], got {species}"
+    
+    t = 0.0
+    y = [1.0, 0.5]  # [A] = 1.0, [B] = 0.5
+    dydt = ode_func(t, y)
+    assert abs(sum(dydt)) < 1e-10, f"Expected sum(dcdt) = 0 for mass conservation, got {sum(dydt)}"

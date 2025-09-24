@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.integrate import solve_ivp
+import math
 
 
 def elementary_reaction(conc, reaction):
@@ -137,3 +138,73 @@ def solve_ode_system(ode_func, species, initial_conc, first_step, max_step, rtol
     conc0 = [max(initial_conc.get(sp, 0.0), 0.0) for sp in species]
     sol = solve_ivp(ode_func, t_span, conc0, method=method, t_eval=t_eval, first_step=first_step, max_step=max_step, rtol=rtol, atol=atol)
     return sol
+
+def graph2ode(graph, reaction_constants_dict, reaction_orders_dict):
+    """
+    Create ODE function and initial conditions for the bipartite reaction network graph
+    to be solved using scipy.integrate.solve_ivp
+
+    Parameters:
+    - graph: nx.Graph, the bipartite graph with nodes having 'bipartite' attribute 'reactions' or 'species'
+    - reaction_constants_dict: a dictionary, reaction labels -> (k_forward, k_backward)
+    - reaction_orders_dict: a dictionary of reaction orders, species label -> reaction order
+    
+    Returns:
+    - ode_func: function(t, y) -> dy/dt : a 'fun' parameter in the scipy.integrate.solve_ivp
+    - species: list of species labels (in order)
+    """
+
+    if not graph.nodes:
+        raise ValueError("No nodes found in the graph")
+    
+    if not isinstance(reaction_constants_dict, dict):
+        raise ValueError("Dictionary of reaction constants is not found")
+    for value in reaction_constants_dict.values():
+        if not isinstance(value, tuple) or len(value) != 2:
+            raise ValueError("One of reaction constants is not a tuple or not a tuple of two elements")
+        for item in value:
+            if not isinstance(item, float):
+                raise ValueError("One of reaction constants is not a float")
+   
+    if not isinstance(reaction_orders_dict, dict):
+        raise ValueError("Dictionary of reaction orders is not found")
+
+    species = sorted([n for n, d in graph.nodes(data=True) if d.get("bipartite") == 'species'])
+    if not species:
+        raise ValueError("There should be species in the network")
+    species_idx = {s: i for i, s in enumerate(species)}
+
+    if not (len(reaction_orders_dict.keys()) == len(species)):
+        raise ValueError("There should be exactly one reaction order value for every species in the network")
+
+    reactions_dict = {r : {s : int(graph[r][s].get('stoich_coeff', 0)) 
+                               for s in graph.neighbors(r) if graph.nodes[s].get('bipartite') == 'species'}
+                          for r, data in graph.nodes(data=True) if data.get('bipartite') == 'reactions'}
+
+    if not reactions_dict:
+            raise ValueError("There should be reactions in the network")
+
+    # Validate that reaction_constants_dict keys match reaction nodes
+    reaction_nodes = set(reactions_dict.keys())
+    reaction_constant_keys = set(reaction_constants_dict.keys())
+    if reaction_nodes != reaction_constant_keys:
+        raise ValueError("Mismatch in reaction constants")
+
+    def ode_func(t, y):
+        # Convert y array to concentration dict
+        conc = {s: max(y[i], 0.0) for s, i in species_idx.items()}
+        dcdt = {s: 0.0 for s in species}
+        
+        # Sum contributions from each reaction
+        for r, r_dict in reactions_dict.items():
+            k_f, k_b = reaction_constants_dict[r]
+            rate = k_f * math.prod(conc[s]**reaction_orders_dict[s] for s, stoich_coeff in r_dict.items() if stoich_coeff < 0)\
+                  -k_b * math.prod(conc[s]**reaction_orders_dict[s] for s, stoich_coeff in r_dict.items() if stoich_coeff > 0)
+            for s, stoich_coeff in r_dict.items():
+                if s in dcdt:
+                    dcdt[s] += stoich_coeff * rate
+        
+        return [dcdt[s] for s in species]
+    
+    return ode_func, species
+
