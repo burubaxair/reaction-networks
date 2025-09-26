@@ -709,7 +709,7 @@ def create_test_graph(species, reactions, edges):
                 edges=[('r1', 'A', -1), ('r1', 'B', 1)]
             ),
             {'r1': (1.0, 0.0)},
-            {'A': 1, 'B': 1},
+            {'r1': {'A': 1, 'B': 1}},
             [1.0, 0.0],  # [A] = 1.0, [B] = 0.0
             [-1.0, 1.0],  # d[A]/dt = -k_f*[A], d[B]/dt = k_f*[A]
             ['A', 'B'],
@@ -723,7 +723,7 @@ def create_test_graph(species, reactions, edges):
                 edges=[('r1', 'A', -1), ('r1', 'B', 1)]
             ),
             {'r1': (2.0, 1.0)},
-            {'A': 1, 'B': 1},
+            {'r1': {'A': 1, 'B': 1}},
             [1.0, 0.5],  # [A] = 1.0, [B] = 0.5
             [-(2.0 * 1.0 - 1.0 * 0.5), 2.0 * 1.0 - 1.0 * 0.5],  # d[A]/dt = -(k_f * [A] - k_r * [B]), d[B]/dt = k_f * [A] - k_r * [B]
             ['A', 'B'],
@@ -737,7 +737,7 @@ def create_test_graph(species, reactions, edges):
                 edges=[('r1', 'A', -2), ('r1', 'B', 1)]
             ),
             {'r1': (1.0, 0.0)},
-            {'A': 2, 'B': 1},  # Order 2 for A
+            {'r1': {'A': 2, 'B': 1}},  # Order 2 for A
             [2.0, 0.0],  # [A] = 2.0, [B] = 0.0
             [-2 * 1.0 * 2.0**2, 1.0 * 2.0**2],  # d[A]/dt = -2 * k_f * [A]^2, d[B]/dt = k_f * [A]^2
             ['A', 'B'],
@@ -751,7 +751,7 @@ def create_test_graph(species, reactions, edges):
                 edges=[('r1', 'A', -1), ('r1', 'B', 1), ('r2', 'B', -1), ('r2', 'C', 1)]
             ),
             {'r1': (1.0, 0.0), 'r2': (0.5, 0.0)},
-            {'A': 1, 'B': 1, 'C': 1},
+            {'r1': {'A': 1, 'B': 1}, 'r2': {'B': 1, 'C': 1}},
             [1.0, 0.5, 0.0],  # [A] = 1.0, [B] = 0.5, [C] = 0.0
             [-1.0 * 1.0, 1.0 * 1.0 - 0.5 * 0.5, 0.5 * 0.5],  # d[A]/dt = -k_f1*[A], d[B]/dt = k_f1*[A] - k_f2*[B], d[C]/dt = k_f2*[B]
             ['A', 'B', 'C'],
@@ -765,7 +765,7 @@ def create_test_graph(species, reactions, edges):
                 edges=[('r1', 'A', -1), ('r1', 'B', -1), ('r1', 'C', 1)]
             ),
             {'r1': (1.0, 0.5)},
-            {'A': 1, 'B': 1, 'C': 1},
+            {'r1': {'A': 1, 'B': 1, 'C': 1}},
             [0.0, 1.0, 0.5],  # [A] = 0.0, [B] = 1.0, [C] = 0.5
             [-(1.0 * 0.0 * 1.0 - 0.5 * 0.5), -(1.0 * 0.0 * 1.0 - 0.5 * 0.5), 1.0 * 0.0 * 1.0 - 0.5 * 0.5],
             ['A', 'B', 'C'],
@@ -779,7 +779,7 @@ def create_test_graph(species, reactions, edges):
                 edges=[('r1', 'A', -1), ('r1', 'B', 1)]
             ),
             {'r1': (1.0, 0.0)},
-            {'A': 1, 'B': 1},
+            {'r1': {'A': 1, 'B': 1}},
             [-1.0, 0.0],  # [A] = -1.0 (-> 0), [B] = 0.0
             [-(1.0 * 0.0), 1.0 * 0.0],  # d[A]/dt = -k_f * max([A], 0), d[B]/dt = k_f * max([A], 0)
             ['A', 'B'],
@@ -793,7 +793,7 @@ def create_test_graph(species, reactions, edges):
                 edges=[('r1', 'A', -1), ('r1', 'B', 1)]
             ),
             {'r1': (0.0, 0.0)},
-            {'A': 1, 'B': 1},
+            {'r1': {'A': 1, 'B': 1}},
             [1.0, 0.5],  # [A] = 1.0, [B] = 0.5
             [0.0, 0.0],  # No reaction progress
             ['A', 'B'],
@@ -824,21 +824,21 @@ def test_graph2ode_valid_cases(graph, reaction_constants_dict, reaction_orders_d
         (
             nx.Graph(),
             {'r1': (1.0, 0.0)},
-            {'A': 1, 'B': 1},
+            {'r1': {'A': 1, 'B': 1}},
             "No nodes found in the graph"
         ),
         # Graph with no species
         (
             create_test_graph(species=[], reactions=['r1'], edges=[]),
             {'r1': (1.0, 0.0)},
-            {},
+            {'r1': {}},
             "There should be species in the network"
         ),
         # Graph with no reactions
         (
             create_test_graph(species=['A', 'B'], reactions=[], edges=[]),
             {},
-            {'A': 1, 'B': 1},
+            {},
             "There should be reactions in the network"
         ),
     ],
@@ -860,28 +860,28 @@ def test_graph2ode_invalid_graph(graph, reaction_constants_dict, reaction_orders
         (
             create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
             [('r1', (1.0, 0.0))],  # List instead of dict
-            {'A': 1, 'B': 1},
+            {'r1': {'A': 1, 'B': 1}},
             "Dictionary of reaction constants is not found"
         ),
         # Invalid tuple
         (
             create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
             {'r1': (1.0,)},  # Single element tuple
-            {'A': 1, 'B': 1},
+            {'r1': {'A': 1, 'B': 1}},
             "One of reaction constants is not a tuple or not a tuple of two elements"
         ),
         # Non-float constant
         (
             create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
             {'r1': (1.0, '0.0')},  # String instead of float
-            {'A': 1, 'B': 1},
+            {'r1': {'A': 1, 'B': 1}},
             "One of reaction constants is not a float"
         ),
         # Mismatch in reaction constants
         (
             create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
             {'r2': (1.0, 0.0)},  # Wrong reaction label
-            {'A': 1, 'B': 1},
+            {'r1': {'A': 1, 'B': 1}},
             "Mismatch in reaction constants"
         ),
     ],
@@ -904,19 +904,43 @@ def test_graph2ode_invalid_reaction_constants(graph, reaction_constants_dict, re
         (
             create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
             {'r1': (1.0, 0.0)},
-            [('A', 1), ('B', 1)],  # List instead of dict
+            [('r1', {'A': 1, 'B': 1})],  # List instead of dict
             "Dictionary of reaction orders is not found"
         ),
-        # Mismatch in species
+        # Inner not a dictionary
         (
             create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
             {'r1': (1.0, 0.0)},
-            {'A': 1},  # Missing B
-            "There should be exactly one reaction order value for every species in the network"
+            {'r1': [('A', 1), ('B', 1)]},  # Inner list instead of dict
+            "Dictionary of reaction orders must be a dictionary of dictionaries"
+        ),
+        # Non-float order
+        (
+            create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
+            {'r1': (1.0, 0.0)},
+            {'r1': {'A': '1', 'B': 1}},  # String instead of float
+            "One of reaction orders is not a float"
+        ),
+        # Mismatch in reaction orders keys
+        (
+            create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
+            {'r1': (1.0, 0.0)},
+            {'r2': {'A': 1, 'B': 1}},  # Wrong reaction label
+            "Mismatch in reaction orders"
+        ),
+        # Mismatch in species for reaction
+        (
+            create_test_graph(species=['A', 'B'], reactions=['r1'], edges=[('r1', 'A', -1), ('r1', 'B', 1)]),
+            {'r1': (1.0, 0.0)},
+            {'r1': {'A': 1}},  # Missing B
+            "There should be a reaction order for every reaction and every species participating in that reaction"
         ),
     ],
     ids=[
         "not_a_dict_orders",
+        "inner_not_a_dict",
+        "non_float_order",
+        "mismatch_reaction_orders",
         "mismatch_species_orders"
     ]
 )
@@ -932,11 +956,11 @@ def test_graph2ode_mass_conservation():
         edges=[('r1', 'A', -1), ('r1', 'B', 1)]
     )
     reaction_constants_dict = {'r1': (1.0, 0.5)}
-    reaction_orders_dict = {'A': 1, 'B': 1}
+    reaction_orders_dict = {'r1': {'A': 1, 'B': 1}}
     ode_func, species = graph2ode(graph, reaction_constants_dict, reaction_orders_dict)
     assert species == ['A', 'B'], f"Expected species ['A', 'B'], got {species}"
     
     t = 0.0
     y = [1.0, 0.5]  # [A] = 1.0, [B] = 0.5
     dydt = ode_func(t, y)
-    assert abs(sum(dydt)) < 1e-10, f"Expected sum(dcdt) = 0 for mass conservation, got {sum(dydt)}"
+    assert abs(dydt[0] + dydt[1]) < 1e-10, f"Mass conservation violated: d[A]/dt + d[B]/dt = {dydt[0] + dydt[1]}"

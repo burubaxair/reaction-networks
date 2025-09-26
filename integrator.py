@@ -146,8 +146,8 @@ def graph2ode(graph, reaction_constants_dict, reaction_orders_dict):
 
     Parameters:
     - graph: nx.Graph, the bipartite graph with nodes having 'bipartite' attribute 'reactions' or 'species'
-    - reaction_constants_dict: a dictionary, reaction labels -> (k_forward, k_backward)
-    - reaction_orders_dict: a dictionary of reaction orders, species label -> reaction order
+    - reaction_constants_dict: a dictionary, reaction label -> (k_forward, k_backward)
+    - reaction_orders_dict: a dictionary of dictionaries, reaction label -> {species label -> reaction order}
     
     Returns:
     - ode_func: function(t, y) -> dy/dt : a 'fun' parameter in the scipy.integrate.solve_ivp
@@ -159,23 +159,26 @@ def graph2ode(graph, reaction_constants_dict, reaction_orders_dict):
     
     if not isinstance(reaction_constants_dict, dict):
         raise ValueError("Dictionary of reaction constants is not found")
-    for value in reaction_constants_dict.values():
-        if not isinstance(value, tuple) or len(value) != 2:
+    for k_tuple in reaction_constants_dict.values():
+        if not isinstance(k_tuple, tuple) or len(k_tuple) != 2:
             raise ValueError("One of reaction constants is not a tuple or not a tuple of two elements")
-        for item in value:
-            if not isinstance(item, float):
+        for k in k_tuple:
+            if not isinstance(k, float):
                 raise ValueError("One of reaction constants is not a float")
    
     if not isinstance(reaction_orders_dict, dict):
         raise ValueError("Dictionary of reaction orders is not found")
+    for r_dict in reaction_orders_dict.values():
+        if not isinstance(r_dict, dict):
+            raise ValueError("Dictionary of reaction orders must be a dictionary of dictionaries")
+        for reaction_order in r_dict.values():
+            if not isinstance(reaction_order, (int, float)):
+                raise ValueError("One of reaction orders is not a float")           
 
     species = sorted([n for n, d in graph.nodes(data=True) if d.get("bipartite") == 'species'])
     if not species:
         raise ValueError("There should be species in the network")
     species_idx = {s: i for i, s in enumerate(species)}
-
-    if not (len(reaction_orders_dict.keys()) == len(species)):
-        raise ValueError("There should be exactly one reaction order value for every species in the network")
 
     reactions_dict = {r : {s : int(graph[r][s].get('stoich_coeff', 0)) 
                                for s in graph.neighbors(r) if graph.nodes[s].get('bipartite') == 'species'}
@@ -184,11 +187,21 @@ def graph2ode(graph, reaction_constants_dict, reaction_orders_dict):
     if not reactions_dict:
             raise ValueError("There should be reactions in the network")
 
-    # Validate that reaction_constants_dict keys match reaction nodes
+    # Validate that reaction_constants_dict and reaction_orders_dict keys match reaction nodes
     reaction_nodes = set(reactions_dict.keys())
-    reaction_constant_keys = set(reaction_constants_dict.keys())
-    if reaction_nodes != reaction_constant_keys:
+    reaction_constants_keys = set(reaction_constants_dict.keys())
+    reaction_orders_keys = set(reaction_orders_dict.keys())
+    if reaction_nodes != reaction_constants_keys:
         raise ValueError("Mismatch in reaction constants")
+    if reaction_nodes != reaction_orders_keys:
+        raise ValueError("Mismatch in reaction orders")
+
+    # Validate reaction orders for each reaction
+    for r, r_dict in reaction_orders_dict.items():
+        reaction_species = set(s for s in graph.neighbors(r) if graph.nodes[s].get('bipartite') == 'species')
+        if not (set(r_dict.keys()) == reaction_species):
+            raise ValueError("There should be a reaction order for every reaction and every species participating in that reaction")
+
 
     def ode_func(t, y):
         # Convert y array to concentration dict
@@ -198,8 +211,8 @@ def graph2ode(graph, reaction_constants_dict, reaction_orders_dict):
         # Sum contributions from each reaction
         for r, r_dict in reactions_dict.items():
             k_f, k_b = reaction_constants_dict[r]
-            rate = k_f * math.prod(conc[s]**reaction_orders_dict[s] for s, stoich_coeff in r_dict.items() if stoich_coeff < 0)\
-                  -k_b * math.prod(conc[s]**reaction_orders_dict[s] for s, stoich_coeff in r_dict.items() if stoich_coeff > 0)
+            rate = k_f * math.prod(conc[s]**reaction_orders_dict[r][s] for s, stoich_coeff in r_dict.items() if stoich_coeff < 0)\
+                  -k_b * math.prod(conc[s]**reaction_orders_dict[r][s] for s, stoich_coeff in r_dict.items() if stoich_coeff > 0)
             for s, stoich_coeff in r_dict.items():
                 if s in dcdt:
                     dcdt[s] += stoich_coeff * rate
