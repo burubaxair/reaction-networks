@@ -1,6 +1,8 @@
 import networkx as nx
 import numpy as np
 from statistics import median, mode
+import random
+from itertools import product
 
 def count_nodes_and_stoichiometries(graph):
     """
@@ -96,3 +98,34 @@ def species_in_reactions(graph):
     mod_deg = mode(degrees)
     
     return num_species, species_degrees, min_deg, max_deg, med_deg, mod_deg
+
+def init_for_explosion_detection(graph):
+    """
+    Generates reaction rate constants, reaction orders, and initial concentrations for checking 
+    if there is exponential explosion of concentrations
+    
+    Parameters:
+    - graph: nx.Graph, the bipartite graph with nodes having 'bipartite' attribute 'reactions' or 'species'
+
+    Returns:
+    - reaction_constants_dict_list: a list of
+          reaction_constants_dict: dictionary, reaction label -> (k_forward, k_backward)
+    - reaction_orders_dict: dictionary of dictionaries, reaction label -> {species label -> reaction order}
+      the reaction orders here are equal to the absolute values of the corresponding stoichiometric coefficients
+    - initial_conc_dict: dictionary of initial concentrations
+    """
+
+    reactions = [n for n, d in graph.nodes(data=True) if d.get("bipartite") == 'reactions']
+    species   = [n for n, d in graph.nodes(data=True) if d.get("bipartite") == 'species']
+
+    rate_constants = [(0.5, 0.0), (0.0, 0.5), (0.5, 0.5)]
+
+    reaction_constants_dict_list = [dict(zip(reactions, combo)) for combo in product(rate_constants, repeat=len(reactions))]
+    
+    reaction_orders_dict = {r : {s : abs(int(graph[r][s].get('stoich_coeff', 0)))
+                               for s in graph.neighbors(r) if graph.nodes[s].get('bipartite') == 'species'}
+                               for r in reactions}
+
+    initial_conc_dict = {s: random.uniform(0.5, 1.0) for s in species}
+
+    return reaction_constants_dict_list, reaction_orders_dict, initial_conc_dict

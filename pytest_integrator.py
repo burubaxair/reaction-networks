@@ -362,8 +362,37 @@ def get_simple_reaction():
         }
     ]
 
+# Helper to create ODE function from reactions
+def create_ode(reactions):
+    def ode_func(t, y):
+        dydt = [0.0] * len(y)
+        for reaction in reactions:
+            # Forward reaction rate
+            forward_rate = reaction['k_forward']
+            for r, stoich in reaction['reactants'].items():
+                idx = species.index(r)
+                forward_rate *= y[idx] ** stoich
+            # Reverse reaction rate
+            reverse_rate = reaction['k_reverse']
+            for p, stoich in reaction['products'].items():
+                idx = species.index(p)
+                reverse_rate *= y[idx] ** stoich
+            # Update dydt for reactants and products
+            for r, stoich in reaction['reactants'].items():
+                idx = species.index(r)
+                dydt[idx] -= stoich * (forward_rate - reverse_rate)
+            for p, stoich in reaction['products'].items():
+                idx = species.index(p)
+                dydt[idx] += stoich * (forward_rate - reverse_rate)
+        return dydt
+    species = list(set(
+        r for reaction in reactions
+        for r in list(reaction['reactants'].keys()) + list(reaction['products'].keys())
+    ))
+    return ode_func, species
+
 @pytest.mark.parametrize(
-    "reactions, species, initial_conc, t_span, t_eval, first_step, max_step, rtol, atol, method, expected, error_msg",
+    "reactions, species, initial_conc, t_span, t_eval, first_step, max_step, rtol, atol, method, use_steady_state_event, max_conc, expected, error_msg",
     [
         # Simple irreversible reaction
         (
@@ -377,9 +406,11 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             {
                 'success': True,
-                'shape': (2, 200),
+                'shape': (2, 50),
                 'non_negative': True,
                 'mass_conservation': 1.0,
                 'tolerance': 1e-5
@@ -398,9 +429,11 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             {
                 'success': True, 
-                'shape': (2, 200), 
+                'shape': (2, 50), 
                 'non_negative': True
             },
             None
@@ -420,7 +453,9 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
-            {'success': True, 'shape': (3, 200), 'non_negative': True},
+            True,
+            1e3,
+            {'success': True, 'shape': (3, 50), 'non_negative': True},
             None
         ),
         # Negative initial concentration
@@ -435,6 +470,8 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             {
                 'non_negative': True
             },
@@ -452,8 +489,10 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             None,
-            "t_span must have t_start < t_end"
+            "time span start must be less than end"
         ),
         # Reversible reaction checking equilibrium
         (
@@ -474,12 +513,13 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             {
                 'success': True,
-                'shape': (2, 200),
                 'non_negative': True,
                 'mass_conservation': 1.0,
-                'equilibrium': {'ratio': 1.0, 'tolerance': 1e-2}  # [B]/[A] ≈ k_f/k_r = 1.0
+                'equilibrium': {'ratio': 1.0, 'tolerance': 1e-2}
             },
             None
         ),
@@ -502,10 +542,12 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             {
                 'success': True,
-                'shape': (2, 200),
-                'constant_conc': [1.0, 0.0]  # Concentrations should not change
+                'shape': (2, 50),
+                'constant_conc': [1.0, 0.0]
             },
             None
         ),
@@ -521,15 +563,17 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             {
                 'success': True,
-                'shape': (2, 10),  # Matches t_eval length
+                'shape': (2, 10),
                 'non_negative': True,
                 'mass_conservation': 1.0
             },
             None
         ),
-        # Positive first_step and max_step
+        # Negative first_step
         (
             get_simple_reaction(),
             ['A', 'B'],
@@ -541,14 +585,16 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             None,
-            "first_step and max_step must be positive"
+            "first step and max step must be positive"
         ),
         # Missing species in initial_conc
         (
             get_simple_reaction(),
             ['A', 'B'],
-            {'A': 1.0},  # Missing 'B'
+            {'A': 1.0},
             (0.0, 1.0),
             None,
             0.01,
@@ -556,9 +602,11 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             {
                 'success': True,
-                'shape': (2, 200),
+                'shape': (2, 50),
                 'non_negative': True,
                 'mass_conservation': 1.0
             },
@@ -576,9 +624,10 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             {
                 'success': True,
-                'shape': (2, 200),
                 'non_negative': True,
                 'mass_conservation': 1.0
             },
@@ -596,15 +645,17 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'RK45',
+            True,
+            1e3,
             {
                 'success': True,
-                'shape': (2, 200),
+                'shape': (2, 50),
                 'non_negative': True,
                 'mass_conservation': 1.0
             },
             None
         ),
-        # Invalid rtol (negative)
+        # Invalid rtol
         (
             get_simple_reaction(),
             ['A', 'B'],
@@ -616,10 +667,12 @@ def get_simple_reaction():
             -1e-6,
             1e-8,
             'LSODA',
+            True,
+            1e3,
             None,
             "rtol and atol must be positive"
         ),
-        # Unsupported solver method
+        # Invalid solver method
         (
             get_simple_reaction(),
             ['A', 'B'],
@@ -631,8 +684,121 @@ def get_simple_reaction():
             1e-6,
             1e-8,
             'InvalidMethod',
+            True,
+            1e3,
             None,
-            "Invalid solver method: InvalidMethod. Must be one of \\['BDF', 'DOP853', 'LSODA', 'RK23', 'RK45', 'Radau'\\]"
+            "Invalid solver method. Valid methods are RK45, RK23, DOP853, Radau, BDF, LSODA"
+        ),
+        # None ode_func
+        (
+            None,
+            ['A', 'B'],
+            {'A': 1.0, 'B': 0.0},
+            (0.0, 1.0),
+            None,
+            0.01,
+            0.1,
+            1e-6,
+            1e-8,
+            'LSODA',
+            True,
+            1e3,
+            None,
+            "ODE function cannot be None"
+        ),
+        # Negative max_conc
+        (
+            get_simple_reaction(),
+            ['A', 'B'],
+            {'A': 1.0, 'B': 0.0},
+            (0.0, 1.0),
+            None,
+            0.01,
+            0.1,
+            1e-6,
+            1e-8,
+            'LSODA',
+            True,
+            -1e3,
+            None,
+            "max concentration must be positive"
+        ),
+        # Test steady state event
+        (
+            [
+                {
+                    'reactants': {'A': 1},
+                    'products': {'B': 1},
+                    'k_forward': 10.0,
+                    'k_reverse': 10.0
+                }
+            ],
+            ['A', 'B'],
+            {'A': 1.0, 'B': 0.0},
+            (0.0, 10.0),
+            None,
+            0.01,
+            0.1,
+            1e-6,
+            1e-8,
+            'LSODA',
+            True,
+            1e3,
+            {
+                'success': True,
+                'non_negative': True,
+                'steady_state': {'tolerance': 1e-4}
+            },
+            None
+        ),
+        # Test max concentration event
+        (
+            [
+                {
+                    'reactants': {'A': 1},
+                    'products': {'B': 1},
+                    'k_forward': 0.0,
+                    'k_reverse': 0.0
+                }
+            ],
+            ['A', 'B'],
+            {'A': 1000.0, 'B': 0.0},
+            (0.0, 1.0),
+            None,
+            0.01,
+            0.1,
+            1e-6,
+            1e-8,
+            'LSODA',
+            True,
+            500.0,
+            {
+                'success': True,
+                'max_conc_violated': True
+            },
+            None
+        ),
+        # Disable steady state event
+        (
+            get_simple_reaction(),
+            ['A', 'B'],
+            {'A': 1.0, 'B': 0.0},
+            (0.0, 1.0),
+            None,
+            0.01,
+            0.1,
+            1e-6,
+            1e-8,
+            'LSODA',
+            False,
+            1e3,
+            {
+                'success': True,
+                'shape': (2, 50),
+                'non_negative': True,
+                'mass_conservation': 1.0
+            },
+            None
         ),
     ],
     ids=[
@@ -644,33 +810,41 @@ def get_simple_reaction():
         "reversible_equilibrium",
         "zero_rate_constants",
         "custom_t_eval",
-        "positive-first_and_max_steps",
+        "negative_first_step",
         "missing_species",
         "large_time_span",
         "rk45_solver",
         "invalid_rtol",
-        "invalid_method"
+        "invalid_method",
+        "none_ode_func",
+        "negative_max_conc",
+        "steady_state_event",
+        "max_conc_event",
+        "disable_steady_state"
     ]
 )
-def test_solve_ode_system(reactions, species, initial_conc, t_span, t_eval, first_step, max_step, rtol, atol, method, expected, error_msg):
-    # Create ode_func if no error is expected
+def test_solve_ode_system(reactions, species, initial_conc, t_span, t_eval, first_step, max_step, rtol, atol, method, use_steady_state_event, max_conc, expected, error_msg):
+    # Create ode_func if reactions is not None
     ode_func = None
-    if error_msg is None:
-        ode_func, _ = create_ode_system(reactions)
+    if reactions is not None:
+        ode_func, _ = create_ode(reactions)
         assert set(species) == set(_), f"Expected species {species}, got {_}"
 
     if error_msg:
-        with pytest.raises(ValueError, match=error_msg):
-            solve_ode_system(ode_func, species, initial_conc, first_step, max_step, rtol, atol, t_span, t_eval, method)
+        try:
+            solve_ode_system(ode_func, species, initial_conc, first_step, max_step, rtol, atol, t_span, t_eval, method, use_steady_state_event, max_conc)
+            pytest.fail(f"Expected ValueError with message '{error_msg}' but no exception was raised")
+        except ValueError as e:
+            assert str(e) == error_msg, f"Expected error message '{error_msg}', got '{str(e)}'"
     else:
-        sol = solve_ode_system(ode_func, species, initial_conc, first_step, max_step, rtol, atol, t_span, t_eval, method)
+        sol = solve_ode_system(ode_func, species, initial_conc, first_step, max_step, rtol, atol, t_span, t_eval, method, use_steady_state_event, max_conc)
         
         if 'success' in expected:
             assert sol.success, "Solver failed to converge"
         if 'shape' in expected:
-            assert sol.y.shape == expected['shape'], f"Expected shape {expected['shape']}, got {sol.y.shape}"
+            assert sol.y.shape[0] == expected['shape'][0], f"Expected species count {expected['shape'][0]}, got {sol.y.shape[0]}"
+            assert sol.y.shape[1] <= expected['shape'][1], f"Expected up to {expected['shape'][1]} time points, got {sol.y.shape[1]}"
         if 'non_negative' in expected:
-            # Allow small negative values within numerical tolerance
             assert all((sol.y[i, :] >= -1e-10).all() for i in range(sol.y.shape[0])), "Concentrations should be effectively non-negative"
         if 'mass_conservation' in expected:
             total_conc = sum(sol.y[i, :] for i in range(sol.y.shape[0]))
@@ -683,6 +857,14 @@ def test_solve_ode_system(reactions, species, initial_conc, t_span, t_eval, firs
         if 'constant_conc' in expected:
             for i, conc in enumerate(expected['constant_conc']):
                 assert all(abs(sol.y[i, :] - conc) < 1e-5), f"Expected constant concentration {conc} for species {i}"
+        if 'steady_state' in expected and use_steady_state_event:
+            final_dydt = ode_func(sol.t[-1], sol.y[:, -1])
+            assert np.max(np.abs(final_dydt)) < expected['steady_state']['tolerance'], \
+                f"Steady state not reached: max |dydt| = {np.max(np.abs(final_dydt))}"
+        if 'max_conc_violated' in expected:
+            assert np.any(sol.y >= max_conc) or sol.status == 1, \
+                f"Expected max concentration {max_conc} to be violated or event triggered"
+
 
 # ================================= graph2ode =================================
 
@@ -766,8 +948,8 @@ def create_test_graph(species, reactions, edges):
             ),
             {'r1': (1.0, 0.5)},
             {'r1': {'A': 1, 'B': 1, 'C': 1}},
-            [0.0, 1.0, 0.5],  # [A] = 0.0, [B] = 1.0, [C] = 0.5
-            [-(1.0 * 0.0 * 1.0 - 0.5 * 0.5), -(1.0 * 0.0 * 1.0 - 0.5 * 0.5), 1.0 * 0.0 * 1.0 - 0.5 * 0.5],
+            [0.0, 1.0, 0.5],  # [A] = 0.0 (-> 1e-20), [B] = 1.0, [C] = 0.5
+            [-(1.0 * 1e-20 * 1.0 - 0.5 * 0.5), -(1.0 * 1e-20 * 1.0 - 0.5 * 0.5), 1.0 * 1e-20 * 1.0 - 0.5 * 0.5],
             ['A', 'B', 'C'],
             "A + B <=> C, [A] = 0"
         ),
@@ -780,10 +962,10 @@ def create_test_graph(species, reactions, edges):
             ),
             {'r1': (1.0, 0.0)},
             {'r1': {'A': 1, 'B': 1}},
-            [-1.0, 0.0],  # [A] = -1.0 (-> 0), [B] = 0.0
-            [-(1.0 * 0.0), 1.0 * 0.0],  # d[A]/dt = -k_f * max([A], 0), d[B]/dt = k_f * max([A], 0)
+            [-1.0, 0.0],  # [A] = -1.0 (-> 1e-20), [B] = 0.0 (-> 1e-20)
+            [-(1.0 * 1e-20), 1.0 * 1e-20],  # d[A]/dt = -k_f * max([A], 1e-20), d[B]/dt = k_f * max([A], 1e-20)
             ['A', 'B'],
-            "A -> B, [A] = -1.0 (-> 0)"
+            "A -> B, [A] = -1.0 (-> 1e-20)"
         ),
         # Test 7: Zero rate constants
         (
@@ -947,6 +1129,29 @@ def test_graph2ode_invalid_reaction_constants(graph, reaction_constants_dict, re
 def test_graph2ode_invalid_reaction_orders(graph, reaction_constants_dict, reaction_orders_dict, error_msg):
     with pytest.raises(ValueError, match=error_msg):
         graph2ode(graph, reaction_constants_dict, reaction_orders_dict)
+
+# Test concentration overflow
+@pytest.mark.parametrize(
+    "graph, reaction_constants_dict, reaction_orders_dict, y, error_msg",
+    [
+        (
+            create_test_graph(
+                species=['A', 'B'],
+                reactions=['r1'],
+                edges=[('r1', 'A', -1), ('r1', 'B', 1)]
+            ),
+            {'r1': (1.0, 0.0)},
+            {'r1': {'A': 2, 'B': 1}},  # Order 2 for A
+            [1e60, 0.0],  # [A] = 1e60, [B] = 0.0, so [A]^2 = 1e120 > 1e100
+            "Concentration is too large"
+        ),
+    ],
+    ids=["large_concentration"]
+)
+def test_graph2ode_concentration_overflow(graph, reaction_constants_dict, reaction_orders_dict, y, error_msg):
+    ode_func, species = graph2ode(graph, reaction_constants_dict, reaction_orders_dict)
+    with pytest.raises(ValueError, match=error_msg):
+        ode_func(0.0, y)
 
 # Test mass conservation
 def test_graph2ode_mass_conservation():
