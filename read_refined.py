@@ -226,7 +226,7 @@ def plot_2reactant_dominance(meta, yields, threshold=0.5):
                   origin='lower',
                   extent=[conc_grid[0], conc_grid[-1],
                           conc_grid[0], conc_grid[-1]],
-                  aspect='auto', alpha=1, cmap='Greys', vmin=0, vmax=1)
+                  aspect='auto', alpha=0.0, cmap='Greys', vmin=0, vmax=1)
 
     # Legend
     unique_dom = sorted(set(dominant[~no_product].ravel().tolist()))
