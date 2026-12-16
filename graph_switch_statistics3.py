@@ -207,18 +207,18 @@ def print_correlations_all(df3r,df2r,df1r):
                 f"{df1r[feature].corr(df1r[target]):.2f},{mutual_info_regression(df1r[[feature]], df1r[target])[0]:.2f}")
 print_correlations_all(combined_df_3,combined_df_2,combined_df_1)
 
-# bins = 50
-# cmap = 'Blues'
+bins = 50
+cmap = 'Blues'
 
-# outdirs = ['graph_stat3', 'graph_stat2', 'graph_stat1']
-# combined_dfs = [combined_df_3, combined_df_2, combined_df_1]
-# for outdir, df in zip(outdirs, combined_dfs):
-#     for feature in feature_cols:
-#         plt.figure(figsize=(10, 6))
-#         # plt.scatter(df[feature], df[result_column], alpha=0.5)
-#         plt.hist2d(df[feature], df[result_column], bins=bins, cmap=cmap, density=True, cmin=1)
-#         plt.xlabel(feature_dict[feature])
-#         plt.ylabel(result_label)
-#         outname = outdir + '/' + feature +'.png'
-#         plt.savefig(outname, dpi=300, bbox_inches="tight")
-#         plt.close()
+outdirs = ['graph_stat3', 'graph_stat2', 'graph_stat1']
+combined_dfs = [combined_df_3, combined_df_2, combined_df_1]
+for outdir, df in zip(outdirs, combined_dfs):
+    for feature in feature_cols:
+        plt.figure(figsize=(10, 6))
+        # plt.scatter(df[feature], df[result_column], alpha=0.5)
+        plt.hist2d(df[feature], df[result_column], bins=bins, cmap=cmap, density=True, cmin=1)
+        plt.xlabel(feature_dict[feature])
+        plt.ylabel(result_label)
+        outname = outdir + '/' + feature +'.png'
+        plt.savefig(outname, dpi=300, bbox_inches="tight")
+        plt.close()
