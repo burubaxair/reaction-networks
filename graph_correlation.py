@@ -106,6 +106,9 @@ def prepare_graphs(G_bipartite):
     # Undirected copy (ignores edge direction if any)
     G_undir = G_bipartite.to_undirected()
 
+    for u, v, d in G_undir.edges(data=True):
+        d['abs_coeff'] = abs(d['stoich_coeff'])
+
     # Directed graph encoding reaction direction:
     #   reactant species  ->  reaction node   (consumes the species)
     #   reaction node     ->  product species  (produces the species)
@@ -193,11 +196,13 @@ def compute_whole_graph_properties(G_undir, G_dir, G_species, species, reactions
     # Zero means the graph is disconnected.
     # Weight = absolute stoich coefficient where available.
     props['algebraic_connectivity'] = safe(
-        nx.algebraic_connectivity, G_undir, weight='stoich_coeff')
+        # nx.algebraic_connectivity, G_undir, weight='stoich_coeff')
+        nx.algebraic_connectivity, G_undir, weight='abs_coeff')
 
     # Laplacian spectrum: largest eigenvalue (captures max degree / connectivity)
     lspec = safe(nx.laplacian_spectrum, G_undir,
-                 weight='stoich_coeff', default=None)
+                 # weight='stoich_coeff', default=None)
+                 weight='abs_coeff', default=None)
     if lspec is not None:
         props['laplacian_lambda_max'] = float(np.max(lspec))
         props['laplacian_lambda_std'] = float(np.std(lspec))
@@ -208,7 +213,8 @@ def compute_whole_graph_properties(G_undir, G_dir, G_species, species, reactions
     # Adjacency spectrum: spectral radius (largest eigenvalue of adj matrix)
     # captures connectivity density
     aspec = safe(nx.adjacency_spectrum, G_undir,
-                 weight='stoich_coeff', default=None)
+                 # weight='stoich_coeff', default=None)
+                 weight='abs_coeff', default=None)
     if aspec is not None:
         props['adjacency_spectral_radius'] = float(np.max(np.abs(aspec.real)))
         props['adjacency_spectral_std']    = float(np.std(aspec.real))
