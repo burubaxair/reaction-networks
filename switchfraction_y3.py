@@ -2,14 +2,24 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
+# csv_files_3 = [
+#     'conc3r_stats.csv',
+#     'conc3r34_stats.csv'
+# ]
+
+# csv_files_2 = [
+#     'conc2r_stats.csv',
+#     'conc2r34_stats.csv',
+# ]
+
 csv_files_3 = [
-    'conc3r_stats.csv',
-    'conc3r34_stats.csv'
+    'conc3r_no_dead_stats.csv',
+    'conc3r34_no_dead_stats.csv'
 ]
 
 csv_files_2 = [
-    'conc2r_stats.csv',
-    'conc2r34_stats.csv',
+    'conc2r_no_dead_stats.csv',
+    'conc2r34_no_dead_stats.csv',
 ]
 
 csv_files_1 = [
@@ -126,7 +136,7 @@ for idx, (df, name) in enumerate(zip(dfs, dataset_names)):
     ax.grid(False)
 
     for ax in axes.flatten():
-        ax.set_ylim(-0.005, 0.6)
+        ax.set_ylim(-0.005, 0.7)
 
     for ax in axes[:, 0]:
         ax.set_xlim(2.5, 15.5)
@@ -148,5 +158,8 @@ for idx, (df, name) in enumerate(zip(dfs, dataset_names)):
     # axes[1, 0].set_ylabel('Fraction of\n switchable networks', fontsize=14)
 
 # plt.suptitle('Distribution of fractions of switchable networks', fontsize=18, y=0.98)
-plt.savefig('fractions_boxplot_hy_20260515')
+# plt.savefig('fractions_boxplot_hy_20260515')
+
+# no dead substrates
+plt.savefig('fractions_boxplot_hy_20261228', dpi=300)
 plt.show()

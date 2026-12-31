@@ -42,15 +42,19 @@ def combine_dfs(stats_csv, stats34_csv):
     return combined_csvs
 
 
-df3 = combine_dfs('conc3r_stats.csv', 'conc3r34_stats.csv')
-df2 = combine_dfs('conc2r_stats.csv', 'conc2r34_stats.csv')
+# df3 = combine_dfs('conc3r_stats.csv', 'conc3r34_stats.csv')
+# df2 = combine_dfs('conc2r_stats.csv', 'conc2r34_stats.csv')
+
+df3 = combine_dfs('conc3r_no_dead_stats.csv', 'conc3r34_no_dead_stats.csv')
+df2 = combine_dfs('conc2r_no_dead_stats.csv', 'conc2r34_no_dead_stats.csv')
+
 df1 = combine_dfs('conc1r_stats.csv', 'conc1r34_stats.csv')
 
 
 # result_column = 'frac_switchable'
 result_column = 'frac_high_yield_sw'
 
-result_label = "Fraction switchable networks"
+result_label = "Fraction of switchable networks"
 
 print("df3", len(df3))
 print("df2", len(df2))
@@ -178,7 +182,7 @@ feature_labels = ["Number of substances",
                   "Mean pagerank among substrates", 
                   "Mean eccentricity among substrates", 
                   "Burt's structural constraint among substrates", 
-                  "Mean number of non-redundant contacts in each substrate's neighbourhood", 
+                  "Mean non-redundant contacts in each substrate's neighbourhood", 
                   "Maximal flow from substrates to non-substrates"]
 
 
@@ -219,6 +223,7 @@ for outdir, df in zip(outdirs, combined_dfs):
         plt.hist2d(df[feature], df[result_column], bins=bins, cmap=cmap, density=True, cmin=1)
         plt.xlabel(feature_dict[feature])
         plt.ylabel(result_label)
+        plt.ylim(0, 0.7)
         outname = outdir + '/' + feature +'.png'
         plt.savefig(outname, dpi=300, bbox_inches="tight")
         plt.close()
