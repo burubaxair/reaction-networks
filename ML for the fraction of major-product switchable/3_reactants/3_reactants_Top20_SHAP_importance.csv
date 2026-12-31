@@ -1,0 +1,21 @@
+Feature,Label,Mean_abs_SHAP
+rxn_species_ratio,Ratio of reaction nodes to substance nodes,0.03472533287223427
+n_conservation_laws,Number of conservation laws,0.02817838720644245
+n_rxn_shape_1_3,Number of $1 \leftrightarrow 3$ reactions,0.017731226900925306
+n_rxn_shape_1_2,Number of $1 \leftrightarrow 2$ reactions,0.013322392384260607
+species_proj_avg_clustering,Mean local clustering coefficient of substance-substance projections,0.011836160615157026
+n_dnu_abs2plus,Reactions with $\left|\sum_ja_{ij}\right|=2$,0.009854294200223629
+algebraic_connectivity,Algebraic connectivity,0.009061757603299652
+n_rxn_shape_2_2,Number of $2 \leftrightarrow 2$ reactions,0.008260536400390615
+sub_n_rxn_active0,Reactions active at the start,0.005798445351794222
+reactant_constraint_mean,Burt's structural constraint among substrates,0.005471254216531641
+sub_n_rxn_touched,Reactions touched by a substrate,0.004978498089049278
+stoich_rank,Rank of the stoichiometric matrix,0.0048104438010091255
+stoich_log10_cond,Condition number of the stoichiometric matrix,0.004470320945210862
+sub_min_degree,Min reactions per substrate,0.004182852751968897
+betweenness_std_species,Standard deviation of betweenness centralities over substance nodes,0.003390791155212578
+reactant_pagerank_mean,Mean pagerank among substrates,0.003134526842965727
+n_linkage_classes,Number of linkage classes,0.0030948277218546794
+betweenness_mean_species,Mean betweenness centrality over substance nodes,0.002834156724991094
+n_rxn_shape_1_1,Number of $1 \leftrightarrow 1$ reactions,0.0025922797699851037
+n_complexes,Number of complexes,0.0017637607571818182
