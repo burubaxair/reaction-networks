@@ -1,0 +1,840 @@
+df3 51839
+df2 51670
+df1 37702
+
+Switchable
+df3 51768
+df2 51192
+df1 28715
+
+df columns ['filebase', 'n_crns_total', 'n_crns_valid', 'n_switchable', 'n_high_yield_sw', 'frac_switchable', 'frac_high_yield_sw'] 
+
+df_el_graph columns ['filebase', 'n_species', 'n_reactions', 'n_b', 'n_c', 'n_d', 'n_e', 'n_f', 'n_g', 'n_h', 'n_i', 'n_j', 'n_k', 'n_l', 'n_m', 'n_n', 'n_o', 'n_p'] 
+
+Combined
+combined_df_3 51768
+combined_df_2 51192
+combined_df_1 28715
+
+combined columns ['filebase', 'n_crns_total', 'n_crns_valid', 'n_switchable', 'n_high_yield_sw', 'frac_switchable', 'frac_high_yield_sw', 'n_species', 'n_reactions', 'n_b', 'n_c', 'n_d', 'n_e', 'n_f', 'n_g', 'n_h', 'n_i', 'n_j', 'n_k', 'n_l', 'n_m', 'n_n', 'n_o', 'n_p'] 
+
+features_orig 15 ['n_b', 'n_c', 'n_d', 'n_e', 'n_f', 'n_g', 'n_h', 'n_i', 'n_j', 'n_k', 'n_l', 'n_m', 'n_n', 'n_o', 'n_p']
+features_frac 15 ['n_b_frac', 'n_c_frac', 'n_d_frac', 'n_e_frac', 'n_f_frac', 'n_g_frac', 'n_h_frac', 'n_i_frac', 'n_j_frac', 'n_k_frac', 'n_l_frac', 'n_m_frac', 'n_n_frac', 'n_o_frac', 'n_p_frac']
+features_bin 15 ['n_b_bin', 'n_c_bin', 'n_d_bin', 'n_e_bin', 'n_f_bin', 'n_g_bin', 'n_h_bin', 'n_i_bin', 'n_j_bin', 'n_k_bin', 'n_l_bin', 'n_m_bin', 'n_n_bin', 'n_o_bin', 'n_p_bin']
+
+1_substrate
+['filebase', 'n_crns_total', 'n_crns_valid', 'n_switchable', 'n_high_yield_sw', 'frac_switchable', 'frac_high_yield_sw', 'n_species', 'n_reactions', 'n_b', 'n_c', 'n_d', 'n_e', 'n_f', 'n_g', 'n_h', 'n_i', 'n_j', 'n_k', 'n_l', 'n_m', 'n_n', 'n_o', 'n_p', 'n_b_frac', 'n_b_bin', 'n_c_frac', 'n_c_bin', 'n_d_frac', 'n_d_bin', 'n_e_frac', 'n_e_bin', 'n_f_frac', 'n_f_bin', 'n_g_frac', 'n_g_bin', 'n_h_frac', 'n_h_bin', 'n_i_frac', 'n_i_bin', 'n_j_frac', 'n_j_bin', 'n_k_frac', 'n_k_bin', 'n_l_frac', 'n_l_bin', 'n_m_frac', 'n_m_bin', 'n_n_frac', 'n_n_bin', 'n_o_frac', 'n_o_bin', 'n_p_frac', 'n_p_bin']
+features_orig
+   n_b  n_c  n_d  n_e  n_f  n_g  n_h  n_i  n_j  n_k  n_l  n_m  n_n  n_o  n_p
+0    0    0    0    0    0    0    0    0    1    0    0    1    1    3    1
+1    0    0    0    0    0    1    0    0    0    1    0    0    2    1    0
+2    0    0    0    0    2    0    0    0    0    0    0    0    2    0    0
+3    0    0    0    0    0    0    0    1    0    2    1    0    2    0    0
+4    0    0    0    0    0    0    0    0    2    0    0    2    3    0    0
+features_frac
+   n_b_frac  n_c_frac  n_d_frac  n_e_frac  n_f_frac  n_g_frac  n_h_frac  n_i_frac  n_j_frac  n_k_frac  n_l_frac  n_m_frac  n_n_frac  n_o_frac  n_p_frac
+0       0.0       0.0       0.0       0.0       0.0       0.0       0.0  0.000000  0.142857  0.000000  0.000000  0.142857  0.142857  0.428571  0.142857
+1       0.0       0.0       0.0       0.0       0.0       0.2       0.0  0.000000  0.000000  0.200000  0.000000  0.000000  0.400000  0.200000  0.000000
+2       0.0       0.0       0.0       0.0       0.5       0.0       0.0  0.000000  0.000000  0.000000  0.000000  0.000000  0.500000  0.000000  0.000000
+3       0.0       0.0       0.0       0.0       0.0       0.0       0.0  0.166667  0.000000  0.333333  0.166667  0.000000  0.333333  0.000000  0.000000
+4       0.0       0.0       0.0       0.0       0.0       0.0       0.0  0.000000  0.285714  0.000000  0.000000  0.285714  0.428571  0.000000  0.000000
+features_bin
+   n_b_bin  n_c_bin  n_d_bin  n_e_bin  n_f_bin  n_g_bin  n_h_bin  n_i_bin  n_j_bin  n_k_bin  n_l_bin  n_m_bin  n_n_bin  n_o_bin  n_p_bin
+0        0        0        0        0        0        0        0        0        1        0        0        1        1        1        1
+1        0        0        0        0        0        1        0        0        0        1        0        0        1        1        0
+2        0        0        0        0        1        0        0        0        0        0        0        0        1        0        0
+3        0        0        0        0        0        0        0        1        0        1        1        0        1        0        0
+4        0        0        0        0        0        0        0        0        1        0        0        1        1        0        0
+
+2_substrates
+['filebase', 'n_crns_total', 'n_crns_valid', 'n_switchable', 'n_high_yield_sw', 'frac_switchable', 'frac_high_yield_sw', 'n_species', 'n_reactions', 'n_b', 'n_c', 'n_d', 'n_e', 'n_f', 'n_g', 'n_h', 'n_i', 'n_j', 'n_k', 'n_l', 'n_m', 'n_n', 'n_o', 'n_p', 'n_b_frac', 'n_b_bin', 'n_c_frac', 'n_c_bin', 'n_d_frac', 'n_d_bin', 'n_e_frac', 'n_e_bin', 'n_f_frac', 'n_f_bin', 'n_g_frac', 'n_g_bin', 'n_h_frac', 'n_h_bin', 'n_i_frac', 'n_i_bin', 'n_j_frac', 'n_j_bin', 'n_k_frac', 'n_k_bin', 'n_l_frac', 'n_l_bin', 'n_m_frac', 'n_m_bin', 'n_n_frac', 'n_n_bin', 'n_o_frac', 'n_o_bin', 'n_p_frac', 'n_p_bin']
+features_orig
+   n_b  n_c  n_d  n_e  n_f  n_g  n_h  n_i  n_j  n_k  n_l  n_m  n_n  n_o  n_p
+0    0    1    0    0    0    0    0    0    0    2    0    0    0    1    0
+1    0    0    0    0    0    0    0    0    1    0    0    0    3    0    1
+2    0    0    0    0    0    0    1    0    0    0    0    1    1    0    0
+3    0    0    0    0    0    0    0    0    0    0    0    0    2    0    0
+4    0    0    0    0    0    0    0    0    1    0    0    1    1    0    1
+features_frac
+   n_b_frac  n_c_frac  n_d_frac  n_e_frac  n_f_frac  n_g_frac  n_h_frac  n_i_frac  n_j_frac  n_k_frac  n_l_frac  n_m_frac  n_n_frac  n_o_frac  n_p_frac
+0       0.0      0.25       0.0       0.0       0.0       0.0  0.000000       0.0      0.00       0.5       0.0  0.000000  0.000000      0.25      0.00
+1       0.0      0.00       0.0       0.0       0.0       0.0  0.000000       0.0      0.20       0.0       0.0  0.000000  0.600000      0.00      0.20
+2       0.0      0.00       0.0       0.0       0.0       0.0  0.333333       0.0      0.00       0.0       0.0  0.333333  0.333333      0.00      0.00
+3       0.0      0.00       0.0       0.0       0.0       0.0  0.000000       0.0      0.00       0.0       0.0  0.000000  1.000000      0.00      0.00
+4       0.0      0.00       0.0       0.0       0.0       0.0  0.000000       0.0      0.25       0.0       0.0  0.250000  0.250000      0.00      0.25
+features_bin
+   n_b_bin  n_c_bin  n_d_bin  n_e_bin  n_f_bin  n_g_bin  n_h_bin  n_i_bin  n_j_bin  n_k_bin  n_l_bin  n_m_bin  n_n_bin  n_o_bin  n_p_bin
+0        0        1        0        0        0        0        0        0        0        1        0        0        0        1        0
+1        0        0        0        0        0        0        0        0        1        0        0        0        1        0        1
+2        0        0        0        0        0        0        1        0        0        0        0        1        1        0        0
+3        0        0        0        0        0        0        0        0        0        0        0        0        1        0        0
+4        0        0        0        0        0        0        0        0        1        0        0        1        1        0        1
+
+3_substrates
+['filebase', 'n_crns_total', 'n_crns_valid', 'n_switchable', 'n_high_yield_sw', 'frac_switchable', 'frac_high_yield_sw', 'n_species', 'n_reactions', 'n_b', 'n_c', 'n_d', 'n_e', 'n_f', 'n_g', 'n_h', 'n_i', 'n_j', 'n_k', 'n_l', 'n_m', 'n_n', 'n_o', 'n_p', 'n_b_frac', 'n_b_bin', 'n_c_frac', 'n_c_bin', 'n_d_frac', 'n_d_bin', 'n_e_frac', 'n_e_bin', 'n_f_frac', 'n_f_bin', 'n_g_frac', 'n_g_bin', 'n_h_frac', 'n_h_bin', 'n_i_frac', 'n_i_bin', 'n_j_frac', 'n_j_bin', 'n_k_frac', 'n_k_bin', 'n_l_frac', 'n_l_bin', 'n_m_frac', 'n_m_bin', 'n_n_frac', 'n_n_bin', 'n_o_frac', 'n_o_bin', 'n_p_frac', 'n_p_bin']
+features_orig
+   n_b  n_c  n_d  n_e  n_f  n_g  n_h  n_i  n_j  n_k  n_l  n_m  n_n  n_o  n_p
+0    0    1    0    0    0    0    0    0    0    2    0    0    0    1    0
+1    0    0    0    0    0    0    0    0    1    0    0    0    3    0    1
+2    0    0    0    0    0    0    1    0    0    0    0    1    1    0    0
+3    0    0    0    0    0    0    0    0    0    0    0    0    2    0    0
+4    0    0    0    0    0    0    0    0    1    0    0    1    1    0    1
+features_frac
+   n_b_frac  n_c_frac  n_d_frac  n_e_frac  n_f_frac  n_g_frac  n_h_frac  n_i_frac  n_j_frac  n_k_frac  n_l_frac  n_m_frac  n_n_frac  n_o_frac  n_p_frac
+0       0.0      0.25       0.0       0.0       0.0       0.0  0.000000       0.0      0.00       0.5       0.0  0.000000  0.000000      0.25      0.00
+1       0.0      0.00       0.0       0.0       0.0       0.0  0.000000       0.0      0.20       0.0       0.0  0.000000  0.600000      0.00      0.20
+2       0.0      0.00       0.0       0.0       0.0       0.0  0.333333       0.0      0.00       0.0       0.0  0.333333  0.333333      0.00      0.00
+3       0.0      0.00       0.0       0.0       0.0       0.0  0.000000       0.0      0.00       0.0       0.0  0.000000  1.000000      0.00      0.00
+4       0.0      0.00       0.0       0.0       0.0       0.0  0.000000       0.0      0.25       0.0       0.0  0.250000  0.250000      0.00      0.25
+features_bin
+   n_b_bin  n_c_bin  n_d_bin  n_e_bin  n_f_bin  n_g_bin  n_h_bin  n_i_bin  n_j_bin  n_k_bin  n_l_bin  n_m_bin  n_n_bin  n_o_bin  n_p_bin
+0        0        1        0        0        0        0        0        0        0        1        0        0        0        1        0
+1        0        0        0        0        0        0        0        0        1        0        0        0        1        0        1
+2        0        0        0        0        0        0        1        0        0        0        0        1        1        0        0
+3        0        0        0        0        0        0        0        0        0        0        0        0        1        0        0
+4        0        0        0        0        0        0        0        0        1        0        0        1        1        0        1
+
+
+======================================================================
+DATASET: 1_substrate
+FEATURES: features_orig
+MODEL: CatBoost
+======================================================================
+Observations: 28715
+Training observations: 22972
+Test observations: 5743
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'random_strength': 0.5, 'learning_rate': 0.01, 'l2_leaf_reg': 12, 'iterations': 1300, 'depth': 8, 'bagging_temperature': 5}
+
+Best CV MAE: 0.043678
+
+Independent test-set performance:
+R2:   0.115174
+MAE:  0.042845
+RMSE: 0.075252
+
+Feature importance:
+feature  importance
+    n_c   15.015104
+    n_h   12.270464
+    n_g    9.161971
+    n_d    8.275578
+    n_b    7.562304
+    n_j    6.424043
+    n_k    6.046264
+    n_m    5.935697
+    n_e    5.670115
+    n_f    5.464647
+    n_n    4.912868
+    n_l    4.515407
+    n_o    4.111755
+    n_p    2.326265
+    n_i    2.307518
+
+Model saved: fingerprint_vectors\1_substrate_features_orig_CatBoost.joblib
+
+======================================================================
+DATASET: 1_substrate
+FEATURES: features_orig
+MODEL: GradientBoosting
+======================================================================
+Observations: 28715
+Training observations: 22972
+Test observations: 5743
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'subsample': 0.6, 'n_estimators': 300, 'min_samples_split': 10, 'min_samples_leaf': 20, 'max_features': 'log2', 'max_depth': 5, 'learning_rate': 0.05}
+
+Best CV MAE: 0.043695
+
+Independent test-set performance:
+R2:   0.112933
+MAE:  0.042966
+RMSE: 0.075348
+
+Feature importance:
+feature  importance
+    n_c    0.172026
+    n_h    0.122332
+    n_d    0.097756
+    n_b    0.089418
+    n_g    0.087885
+    n_n    0.053611
+    n_k    0.050157
+    n_j    0.049910
+    n_m    0.049040
+    n_o    0.048693
+    n_e    0.046183
+    n_f    0.042575
+    n_l    0.035782
+    n_p    0.033781
+    n_i    0.020851
+
+Model saved: fingerprint_vectors\1_substrate_features_orig_GradientBoosting.joblib
+
+======================================================================
+DATASET: 1_substrate
+FEATURES: features_frac
+MODEL: CatBoost
+======================================================================
+Observations: 28715
+Training observations: 22972
+Test observations: 5743
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'random_strength': 1, 'learning_rate': 0.01, 'l2_leaf_reg': 12, 'iterations': 1000, 'depth': 8, 'bagging_temperature': 0.5}
+
+Best CV MAE: 0.043832
+
+Independent test-set performance:
+R2:   0.117641
+MAE:  0.042511
+RMSE: 0.075147
+
+Feature importance:
+ feature  importance
+n_c_frac   13.586214
+n_h_frac   12.122791
+n_n_frac    9.347465
+n_k_frac    8.882743
+n_d_frac    7.533234
+n_m_frac    7.324369
+n_g_frac    7.012581
+n_b_frac    6.609443
+n_o_frac    5.052763
+n_p_frac    4.580333
+n_i_frac    4.339910
+n_e_frac    4.250939
+n_j_frac    4.075150
+n_f_frac    2.853194
+n_l_frac    2.428870
+
+Model saved: fingerprint_vectors\1_substrate_features_frac_CatBoost.joblib
+
+======================================================================
+DATASET: 1_substrate
+FEATURES: features_frac
+MODEL: GradientBoosting
+======================================================================
+Observations: 28715
+Training observations: 22972
+Test observations: 5743
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'subsample': 0.9, 'n_estimators': 500, 'min_samples_split': 2, 'min_samples_leaf': 10, 'max_features': 'log2', 'max_depth': 5, 'learning_rate': 0.02}
+
+Best CV MAE: 0.043797
+
+Independent test-set performance:
+R2:   0.114863
+MAE:  0.042600
+RMSE: 0.075265
+
+Feature importance:
+ feature  importance
+n_c_frac    0.153633
+n_n_frac    0.106309
+n_h_frac    0.096564
+n_d_frac    0.086752
+n_k_frac    0.081871
+n_b_frac    0.079775
+n_m_frac    0.071326
+n_g_frac    0.061653
+n_o_frac    0.059292
+n_p_frac    0.050072
+n_i_frac    0.044712
+n_e_frac    0.033061
+n_j_frac    0.027166
+n_f_frac    0.025107
+n_l_frac    0.022705
+
+Model saved: fingerprint_vectors\1_substrate_features_frac_GradientBoosting.joblib
+
+======================================================================
+DATASET: 1_substrate
+FEATURES: features_bin
+MODEL: CatBoost
+======================================================================
+Observations: 28715
+Training observations: 22972
+Test observations: 5743
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'random_strength': 1, 'learning_rate': 0.01, 'l2_leaf_reg': 7, 'iterations': 1300, 'depth': 5, 'bagging_temperature': 2}
+
+Best CV MAE: 0.044514
+
+Independent test-set performance:
+R2:   0.099703
+MAE:  0.043355
+RMSE: 0.075907
+
+Feature importance:
+feature  importance
+n_c_bin   20.905420
+n_h_bin   12.130116
+n_d_bin   11.520150
+n_b_bin   10.561202
+n_g_bin    9.961133
+n_j_bin    6.041652
+n_e_bin    5.217329
+n_l_bin    3.763458
+n_f_bin    3.655161
+n_k_bin    3.652882
+n_m_bin    3.454335
+n_n_bin    3.132110
+n_i_bin    2.489866
+n_o_bin    2.213717
+n_p_bin    1.301469
+
+Model saved: fingerprint_vectors\1_substrate_features_bin_CatBoost.joblib
+
+======================================================================
+DATASET: 1_substrate
+FEATURES: features_bin
+MODEL: GradientBoosting
+======================================================================
+Observations: 28715
+Training observations: 22972
+Test observations: 5743
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'subsample': 0.7, 'n_estimators': 300, 'min_samples_split': 20, 'min_samples_leaf': 5, 'max_features': 'log2', 'max_depth': 5, 'learning_rate': 0.03}
+
+Best CV MAE: 0.044504
+
+Independent test-set performance:
+R2:   0.098895
+MAE:  0.043410
+RMSE: 0.075941
+
+Feature importance:
+feature  importance
+n_c_bin    0.242056
+n_d_bin    0.135287
+n_b_bin    0.127570
+n_h_bin    0.111083
+n_g_bin    0.100762
+n_j_bin    0.045108
+n_e_bin    0.041592
+n_f_bin    0.031681
+n_n_bin    0.029783
+n_l_bin    0.027638
+n_m_bin    0.024365
+n_k_bin    0.024103
+n_i_bin    0.022184
+n_o_bin    0.019550
+n_p_bin    0.017239
+
+Model saved: fingerprint_vectors\1_substrate_features_bin_GradientBoosting.joblib
+
+======================================================================
+DATASET: 2_substrates
+FEATURES: features_orig
+MODEL: CatBoost
+======================================================================
+Observations: 51192
+Training observations: 40953
+Test observations: 10239
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'random_strength': 2, 'learning_rate': 0.08, 'l2_leaf_reg': 12, 'iterations': 500, 'depth': 9, 'bagging_temperature': 0.5}
+
+Best CV MAE: 0.068660
+
+Independent test-set performance:
+R2:   0.354992
+MAE:  0.068883
+RMSE: 0.089838
+
+Feature importance:
+feature  importance
+    n_h   16.011057
+    n_f   12.054898
+    n_g    9.974171
+    n_j    9.082581
+    n_e    8.019861
+    n_l    7.015961
+    n_m    6.767533
+    n_c    6.367539
+    n_n    5.942342
+    n_k    5.630003
+    n_d    3.240797
+    n_b    3.196016
+    n_o    2.849890
+    n_i    2.029287
+    n_p    1.818066
+
+Model saved: fingerprint_vectors\2_substrates_features_orig_CatBoost.joblib
+
+======================================================================
+DATASET: 2_substrates
+FEATURES: features_orig
+MODEL: GradientBoosting
+======================================================================
+Observations: 51192
+Training observations: 40953
+Test observations: 10239
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'subsample': 0.6, 'n_estimators': 700, 'min_samples_split': 15, 'min_samples_leaf': 15, 'max_features': 'log2', 'max_depth': 5, 'learning_rate': 0.1}
+
+Best CV MAE: 0.068977
+
+Independent test-set performance:
+R2:   0.349181
+MAE:  0.069186
+RMSE: 0.090242
+
+Feature importance:
+feature  importance
+    n_h    0.160833
+    n_g    0.107191
+    n_f    0.103998
+    n_j    0.086688
+    n_e    0.075447
+    n_n    0.069677
+    n_c    0.068719
+    n_l    0.067102
+    n_m    0.058162
+    n_k    0.046278
+    n_b    0.037031
+    n_d    0.036936
+    n_o    0.032708
+    n_p    0.027565
+    n_i    0.021665
+
+Model saved: fingerprint_vectors\2_substrates_features_orig_GradientBoosting.joblib
+
+======================================================================
+DATASET: 2_substrates
+FEATURES: features_frac
+MODEL: CatBoost
+======================================================================
+Observations: 51192
+Training observations: 40953
+Test observations: 10239
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'random_strength': 0, 'learning_rate': 0.1, 'l2_leaf_reg': 9, 'iterations': 1000, 'depth': 5, 'bagging_temperature': 0}
+
+Best CV MAE: 0.068567
+
+Independent test-set performance:
+R2:   0.351049
+MAE:  0.068919
+RMSE: 0.090112
+
+Feature importance:
+ feature  importance
+n_n_frac   16.014486
+n_m_frac   13.188352
+n_k_frac   11.292329
+n_h_frac   10.316093
+n_o_frac    8.251671
+n_f_frac    6.312388
+n_g_frac    6.143523
+n_p_frac    5.655398
+n_j_frac    4.487373
+n_e_frac    4.262923
+n_c_frac    3.987796
+n_i_frac    3.875741
+n_l_frac    2.701944
+n_d_frac    1.797279
+n_b_frac    1.712705
+
+Model saved: fingerprint_vectors\2_substrates_features_frac_CatBoost.joblib
+
+======================================================================
+DATASET: 2_substrates
+FEATURES: features_frac
+MODEL: GradientBoosting
+======================================================================
+Observations: 51192
+Training observations: 40953
+Test observations: 10239
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'subsample': 0.7, 'n_estimators': 1000, 'min_samples_split': 5, 'min_samples_leaf': 10, 'max_features': 'sqrt', 'max_depth': 4, 'learning_rate': 0.08}
+
+Best CV MAE: 0.068586
+
+Independent test-set performance:
+R2:   0.349753
+MAE:  0.068919
+RMSE: 0.090202
+
+Feature importance:
+ feature  importance
+n_n_frac    0.158266
+n_h_frac    0.108243
+n_m_frac    0.105796
+n_k_frac    0.088363
+n_f_frac    0.072731
+n_o_frac    0.071702
+n_g_frac    0.069980
+n_p_frac    0.057587
+n_e_frac    0.051005
+n_j_frac    0.048856
+n_c_frac    0.048299
+n_l_frac    0.037220
+n_i_frac    0.034238
+n_d_frac    0.024267
+n_b_frac    0.023446
+
+Model saved: fingerprint_vectors\2_substrates_features_frac_GradientBoosting.joblib
+
+======================================================================
+DATASET: 2_substrates
+FEATURES: features_bin
+MODEL: CatBoost
+======================================================================
+Observations: 51192
+Training observations: 40953
+Test observations: 10239
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'random_strength': 0.5, 'learning_rate': 0.03, 'l2_leaf_reg': 5, 'iterations': 700, 'depth': 6, 'bagging_temperature': 2}
+
+Best CV MAE: 0.071719
+
+Independent test-set performance:
+R2:   0.293619
+MAE:  0.072223
+RMSE: 0.094015
+
+Feature importance:
+feature  importance
+n_h_bin   18.650952
+n_f_bin   13.509372
+n_g_bin   11.477276
+n_j_bin    9.586582
+n_e_bin    9.224795
+n_l_bin    7.701267
+n_c_bin    7.668156
+n_d_bin    3.970275
+n_b_bin    3.959336
+n_m_bin    3.475711
+n_k_bin    3.208235
+n_n_bin    3.040818
+n_o_bin    1.947930
+n_i_bin    1.460965
+n_p_bin    1.118330
+
+Model saved: fingerprint_vectors\2_substrates_features_bin_CatBoost.joblib
+
+======================================================================
+DATASET: 2_substrates
+FEATURES: features_bin
+MODEL: GradientBoosting
+======================================================================
+Observations: 51192
+Training observations: 40953
+Test observations: 10239
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'subsample': 0.6, 'n_estimators': 500, 'min_samples_split': 5, 'min_samples_leaf': 15, 'max_features': 'sqrt', 'max_depth': 5, 'learning_rate': 0.1}
+
+Best CV MAE: 0.071792
+
+Independent test-set performance:
+R2:   0.293352
+MAE:  0.072230
+RMSE: 0.094033
+
+Feature importance:
+feature  importance
+n_h_bin    0.182968
+n_g_bin    0.126446
+n_f_bin    0.121837
+n_j_bin    0.095053
+n_e_bin    0.087815
+n_c_bin    0.081458
+n_l_bin    0.075687
+n_b_bin    0.044803
+n_d_bin    0.043644
+n_n_bin    0.034655
+n_m_bin    0.028152
+n_k_bin    0.024660
+n_o_bin    0.019957
+n_p_bin    0.017030
+n_i_bin    0.015836
+
+Model saved: fingerprint_vectors\2_substrates_features_bin_GradientBoosting.joblib
+
+======================================================================
+DATASET: 3_substrates
+FEATURES: features_orig
+MODEL: CatBoost
+======================================================================
+Observations: 51768
+Training observations: 41414
+Test observations: 10354
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'random_strength': 5, 'learning_rate': 0.1, 'l2_leaf_reg': 12, 'iterations': 700, 'depth': 7, 'bagging_temperature': 1}
+
+Best CV MAE: 0.086097
+
+Independent test-set performance:
+R2:   0.312816
+MAE:  0.086516
+RMSE: 0.105922
+
+Feature importance:
+feature  importance
+    n_h   12.508812
+    n_f   10.541465
+    n_j    9.529684
+    n_m    9.468599
+    n_l    8.462355
+    n_g    8.417744
+    n_k    7.531891
+    n_n    7.510505
+    n_e    6.846202
+    n_c    5.319005
+    n_o    3.603193
+    n_b    2.957664
+    n_d    2.745482
+    n_i    2.713579
+    n_p    1.843821
+
+Model saved: fingerprint_vectors\3_substrates_features_orig_CatBoost.joblib
+
+======================================================================
+DATASET: 3_substrates
+FEATURES: features_orig
+MODEL: GradientBoosting
+======================================================================
+Observations: 51768
+Training observations: 41414
+Test observations: 10354
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'subsample': 0.6, 'n_estimators': 700, 'min_samples_split': 15, 'min_samples_leaf': 15, 'max_features': 'log2', 'max_depth': 5, 'learning_rate': 0.1}
+
+Best CV MAE: 0.086371
+
+Independent test-set performance:
+R2:   0.308571
+MAE:  0.086712
+RMSE: 0.106249
+
+Feature importance:
+feature  importance
+    n_h    0.128291
+    n_f    0.101680
+    n_j    0.096094
+    n_g    0.086323
+    n_n    0.081963
+    n_m    0.080169
+    n_l    0.074264
+    n_e    0.068161
+    n_k    0.064165
+    n_c    0.057066
+    n_o    0.039947
+    n_b    0.034357
+    n_d    0.031293
+    n_p    0.028964
+    n_i    0.027263
+
+Model saved: fingerprint_vectors\3_substrates_features_orig_GradientBoosting.joblib
+
+======================================================================
+DATASET: 3_substrates
+FEATURES: features_frac
+MODEL: CatBoost
+======================================================================
+Observations: 51768
+Training observations: 41414
+Test observations: 10354
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'random_strength': 5, 'learning_rate': 0.08, 'l2_leaf_reg': 7, 'iterations': 1000, 'depth': 6, 'bagging_temperature': 0}
+
+Best CV MAE: 0.085963
+
+Independent test-set performance:
+R2:   0.313518
+MAE:  0.086381
+RMSE: 0.105868
+
+Feature importance:
+ feature  importance
+n_m_frac   14.953335
+n_n_frac   13.304841
+n_k_frac   11.491393
+n_h_frac    8.114883
+n_p_frac    7.946787
+n_o_frac    6.981725
+n_g_frac    6.404954
+n_j_frac    6.261794
+n_f_frac    5.738950
+n_l_frac    4.598844
+n_i_frac    4.003227
+n_e_frac    3.639260
+n_c_frac    3.159661
+n_b_frac    1.929656
+n_d_frac    1.470689
+
+Model saved: fingerprint_vectors\3_substrates_features_frac_CatBoost.joblib
+
+======================================================================
+DATASET: 3_substrates
+FEATURES: features_frac
+MODEL: GradientBoosting
+======================================================================
+Observations: 51768
+Training observations: 41414
+Test observations: 10354
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'subsample': 0.6, 'n_estimators': 700, 'min_samples_split': 20, 'min_samples_leaf': 15, 'max_features': None, 'max_depth': 4, 'learning_rate': 0.08}
+
+Best CV MAE: 0.085893
+
+Independent test-set performance:
+R2:   0.313004
+MAE:  0.086388
+RMSE: 0.105907
+
+Feature importance:
+ feature  importance
+n_n_frac    0.145399
+n_m_frac    0.143484
+n_k_frac    0.120239
+n_p_frac    0.090858
+n_h_frac    0.075071
+n_o_frac    0.074096
+n_j_frac    0.057107
+n_g_frac    0.053602
+n_f_frac    0.052880
+n_l_frac    0.047597
+n_i_frac    0.037575
+n_e_frac    0.035699
+n_c_frac    0.031853
+n_b_frac    0.018953
+n_d_frac    0.015586
+
+Model saved: fingerprint_vectors\3_substrates_features_frac_GradientBoosting.joblib
+
+======================================================================
+DATASET: 3_substrates
+FEATURES: features_bin
+MODEL: CatBoost
+======================================================================
+Observations: 51768
+Training observations: 41414
+Test observations: 10354
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'random_strength': 2, 'learning_rate': 0.03, 'l2_leaf_reg': 9, 'iterations': 1300, 'depth': 4, 'bagging_temperature': 1}
+
+Best CV MAE: 0.091056
+
+Independent test-set performance:
+R2:   0.239270
+MAE:  0.091237
+RMSE: 0.111446
+
+Feature importance:
+feature  importance
+n_h_bin   14.603666
+n_f_bin   12.416746
+n_j_bin   10.961705
+n_g_bin   10.370541
+n_l_bin   10.227437
+n_e_bin    8.412163
+n_c_bin    6.889186
+n_m_bin    4.663420
+n_b_bin    4.042028
+n_k_bin    4.032339
+n_n_bin    3.958472
+n_d_bin    3.605609
+n_o_bin    2.555462
+n_i_bin    2.117087
+n_p_bin    1.144141
+
+Model saved: fingerprint_vectors\3_substrates_features_bin_CatBoost.joblib
+
+======================================================================
+DATASET: 3_substrates
+FEATURES: features_bin
+MODEL: GradientBoosting
+======================================================================
+Observations: 51768
+Training observations: 41414
+Test observations: 10354
+Fitting 5 folds for each of 150 candidates, totalling 750 fits
+
+Best hyperparameters:
+{'subsample': 0.6, 'n_estimators': 700, 'min_samples_split': 10, 'min_samples_leaf': 15, 'max_features': 'log2', 'max_depth': 4, 'learning_rate': 0.08}
+
+Best CV MAE: 0.091069
+
+Independent test-set performance:
+R2:   0.238777
+MAE:  0.091248
+RMSE: 0.111482
+
+Feature importance:
+feature  importance
+n_h_bin    0.148303
+n_f_bin    0.119455
+n_j_bin    0.111804
+n_g_bin    0.105620
+n_l_bin    0.094760
+n_e_bin    0.088169
+n_c_bin    0.074201
+n_b_bin    0.045645
+n_d_bin    0.040776
+n_n_bin    0.037413
+n_m_bin    0.034458
+n_k_bin    0.033479
+n_o_bin    0.023897
+n_i_bin    0.023385
+n_p_bin    0.018637
+
+Model saved: fingerprint_vectors\3_substrates_features_bin_GradientBoosting.joblib
+
+======================================================================
+FINAL MODEL COMPARISON
+======================================================================
+     dataset      features            model  best_cv_mae  test_r2  test_mae  test_rmse
+ 1_substrate features_orig         CatBoost     0.043678 0.115174  0.042845   0.075252
+ 1_substrate features_orig GradientBoosting     0.043695 0.112933  0.042966   0.075348
+ 1_substrate features_frac         CatBoost     0.043832 0.117641  0.042511   0.075147
+ 1_substrate features_frac GradientBoosting     0.043797 0.114863  0.042600   0.075265
+ 1_substrate  features_bin         CatBoost     0.044514 0.099703  0.043355   0.075907
+ 1_substrate  features_bin GradientBoosting     0.044504 0.098895  0.043410   0.075941
+2_substrates features_orig         CatBoost     0.068660 0.354992  0.068883   0.089838
+2_substrates features_orig GradientBoosting     0.068977 0.349181  0.069186   0.090242
+2_substrates features_frac         CatBoost     0.068567 0.351049  0.068919   0.090112
+2_substrates features_frac GradientBoosting     0.068586 0.349753  0.068919   0.090202
+2_substrates  features_bin         CatBoost     0.071719 0.293619  0.072223   0.094015
+2_substrates  features_bin GradientBoosting     0.071792 0.293352  0.072230   0.094033
+3_substrates features_orig         CatBoost     0.086097 0.312816  0.086516   0.105922
+3_substrates features_orig GradientBoosting     0.086371 0.308571  0.086712   0.106249
+3_substrates features_frac         CatBoost     0.085963 0.313518  0.086381   0.105868
+3_substrates features_frac GradientBoosting     0.085893 0.313004  0.086388   0.105907
+3_substrates  features_bin         CatBoost     0.091056 0.239270  0.091237   0.111446
+3_substrates  features_bin GradientBoosting     0.091069 0.238777  0.091248   0.111482
+
