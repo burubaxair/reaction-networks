@@ -1,0 +1,21 @@
+Feature,Label,Mean_abs_SHAP
+rxn_species_ratio,Ratio of reaction nodes to substance nodes,0.011921454110174593
+n_conservation_laws,Number of conservation laws,0.009609275662498582
+n_rxn_shape_1_1,Number of $1 \leftrightarrow 1$ reactions,0.007436478843218899
+n_rxn_shape_1_3,Number of $1 \leftrightarrow 3$ reactions,0.006053755539248084
+n_rxn_shape_1_2,Number of $1 \leftrightarrow 2$ reactions,0.004501529596720652
+species_proj_avg_clustering,Mean local clustering coefficient of substance-substance projections,0.0025984106672449405
+sub_n_rxn_active0,Reactions active at the start,0.002261740876804567
+betweenness_std_species,Standard deviation of betweenness centralities over substance nodes,0.0022085611405684947
+n_rxn_shape_2_2,Number of $2 \leftrightarrow 2$ reactions,0.0021811700161961847
+algebraic_connectivity,Algebraic connectivity,0.002088592274002944
+reactant_betweenness_mean,Mean betweenness centralities among substrates,0.0020614382719131336
+mean_rxn_order,Mean reaction order,0.002042769953294868
+pagerank_std_species,Standard deviation of pageranks over substance nodes,0.0017035349531913224
+stoich_log10_cond,Condition number of the stoichiometric matrix,0.0016894925303487652
+mean_path_reactant_to_nonreactant,Mean path length between substrate and non-substrate,0.0016760966976959422
+rxn_coupling_density,Reaction coupling density,0.0014341095766862576
+reactant_pagerank_mean,Mean pagerank among substrates,0.0014319322086587447
+n_dnu_abs2plus,Reactions with $\left|\sum_ja_{ij}\right|=2$,0.0013447730503332923
+laplacian_lambda_max,Largest Laplacian eigenvalue,0.0008040013815041379
+adjacency_spectral_radius,Adjacency spectral radius,0.0007457981549851136
