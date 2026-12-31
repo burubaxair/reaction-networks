@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yield landscapes of reaction networks</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1b2422; --muted: #5b6663; --line: #d5dad7; --rail: #eef1ef; --paper: #ffffff;
+  --blank: #e3e6e4;
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px; line-height: 1.45; color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); }
+h1, h2, h3, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; }
+
+/* network list */
+.rail { background: var(--rail); padding: 20px 14px 28px; }
+.rail h1 { font-size: 1.3rem; line-height: 1.2; font-weight: 650; padding: 0 8px; text-wrap: balance; }
+.rail h2 { font-size: .9rem; font-weight: 600; color: var(--muted); padding: 0 8px; margin: 20px 0 6px; }
+.links { display: grid; gap: 10px; justify-items: start; margin: 22px 8px 0; font-size: .95rem; }
+.links a, .info a { color: var(--ink); text-underline-offset: 3px; }
+.links a:hover, .info a:hover { text-decoration-thickness: 2px; }
+.links a[aria-current="page"] { font-weight: 650; text-decoration: none; }
+.net { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%;
+  padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.net:hover { background: #e2e7e4; }
+.net[aria-current="true"] { background: var(--paper); border-color: #aeb8b3; }
+.net canvas { width: 52px; height: 52px; display: block; }
+.net .id, .net .from { display: block; }
+.net .id { font-size: .84rem; line-height: 1.25; overflow-wrap: anywhere; }
+.net .from { font-size: .84rem; color: var(--muted); }
+
+/* selected network */
+main { padding: 20px 28px 40px; min-width: 0; max-width: 1500px; }
+.head { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: end; justify-content: space-between; }
+.head h2 { font-size: 1.35rem; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.head p { color: var(--muted); }
+.info { max-width: 68ch; }
+.info h2 { font-size: 1.35rem; font-weight: 650; line-height: 1.25; margin-bottom: 14px; }
+.info p { margin-bottom: 12px; }
+.info .paper { font-size: 1.15rem; font-weight: 650; line-height: 1.35; text-wrap: balance; }
+.info .where { color: var(--muted); }
+.maphead { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: start; justify-content: space-between; margin-bottom: 4px; }
+.maphead h3 { flex: 1 1 9em; }
+.control { display: grid; gap: 4px; }
+.control .row { display: flex; align-items: center; gap: 10px; }
+.control input[type=range] { width: 136px; }
+.control output { min-width: 2.6em; font-variant-numeric: tabular-nums; font-weight: 600; }
+input[type=range] { accent-color: var(--ink); width: 190px; }
+.slice input[type=range] { width: 128px; }
+.reset { border: 1px solid #aeb8b3; border-radius: 6px; background: none; padding: 2px 10px; font-size: .9rem; cursor: pointer; }
+.reset:hover { background: #eef1ef; }
+
+/* two rows: network | 3-D landscape, then product yields | map */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; margin-top: 18px; }
+figure { margin: 0; min-width: 0; }
+.pair h3 { font-size: 1rem; font-weight: 650; }
+.plot { height: 460px; }
+.note { font-size: .9rem; color: var(--muted); max-width: 62ch; }
+.slice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 8px; }
+.slice[hidden] { display: none; }
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.check input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); }
+.seg { display: inline-flex; border: 1px solid #aeb8b3; border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: none; padding: 3px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid #aeb8b3; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.lower { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
+.at { font-variant-numeric: tabular-nums; margin: 2px 0 10px; }
+.prod { display: grid; grid-template-columns: 92px minmax(80px, 1fr) 4.6em 6.6em; gap: 4px 12px; align-items: center;
+  font-variant-numeric: tabular-nums; }
+.prod .group { grid-column: 1 / -1; font-size: .9rem; color: var(--muted); margin-top: 6px; }
+.prod label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 28px; }
+.prod input { width: 17px; height: 17px; margin: 0; }
+.prod .val { text-align: right; font-weight: 600; }
+.prod .peak { text-align: right; color: var(--muted); font-size: .9rem; }
+.track { position: relative; height: 14px; background: #eef1ef; border-radius: 2px; }
+.track i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; }
+.track b { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1.5px dashed var(--ink); }
+.off { opacity: .35; }
+
+.graph { width: 100%; height: auto; display: block; max-width: 520px; }
+.graph text { font-size: 14px; text-anchor: middle; dominant-baseline: central; }
+.graph .coef { font-size: 12.5px; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; font-size: .9rem; color: var(--muted); }
+th, td { padding: 4px 18px 4px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td.n, th.n { text-align: right; }
+
+
+@media (max-width: 1080px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .rail { padding: 16px 0 12px; }
+  .rail h1, .rail h2 { padding: 0 16px; }
+  .rail h2 { margin: 12px 0 4px; }
+  .list { display: flex; overflow-x: auto; padding: 0 12px; gap: 4px; }
+  .net { flex: 0 0 208px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 16px 0; }
+  main { padding: 18px 16px 32px; }
+  .plot { height: 380px; }
+  .prod { grid-template-columns: 78px minmax(60px, 1fr) 3.8em; }
+  .prod .peak { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Networks and information">
+    <h1>Yield landscapes of reaction networks</h1>
+    <h2 id="g2">Two reactants</h2><div class="list" id="list2" role="group" aria-labelledby="g2"></div>
+    <h2 id="g3">Three reactants</h2><div class="list" id="list3" role="group" aria-labelledby="g3"></div>
+    <div class="links">
+      <a id="infoLink" href="#information">Information</a>
+      <a href="https://github.com/burubaxair/reaction-networks" target="_blank" rel="noopener">GitHub repository</a>
+    </div>
+  </nav>
+
+  <main>
+    <article class="info" id="infoPage" hidden>
+      <h2>Information</h2>
+      <p>This web page showcases representative examples of yield landscapes of reaction networks presented in</p>
+      <p class="paper">“Chemical reactions as switchable systems in topologically simple condition hyperspaces”</p>
+      <p>Vladislav Gladkikh, Galymzhan Moldagulov, Yaroslav Sobolev, Wai-Shing Wong and Bartosz A. Grzybowski*</p>
+      <p class="where">Center for Algorithmic and Robotized Synthesis (CARS), Institute for Basic Science (IBS), Ulsan, 44919, Republic of Korea.</p>
+      <p class="where">Department of Chemistry, Ulsan National Institute of Science and Technology (UNIST), Ulsan, 44919, Republic of Korea.</p>
+      <!-- Placeholder DOI. With the final one, use: <a href="https://doi.org/10.1039/...">10.1039/...</a> -->
+      <p>DOI: 10.1039/x0xx00000x</p>
+    </article>
+
+    <div id="netPage">
+    <div class="head">
+      <div><h2 id="title"></h2><p id="facts"></p></div>
+    </div>
+
+    <div class="pair">
+      <section aria-labelledby="hNet">
+        <h3 id="hNet">Reaction network</h3>
+        <svg class="graph" id="graph" viewBox="0 0 520 300" role="img" aria-label="Network graph; the reactions are listed in the table below"></svg>
+        <div class="scroll"><table><thead><tr><th scope="col">Step</th><th scope="col">Reaction</th><th scope="col" class="n"><i>k</i><sub>f</sub></th><th scope="col" class="n"><i>k</i><sub>b</sub></th></tr></thead><tbody id="rx"></tbody></table></div>
+      </section>
+      <figure>
+        <h3 id="cap3d"></h3>
+        <div class="plot" id="plot3d"></div>
+        <div class="slice" id="views" hidden>
+          <span id="viewLabel">Show</span>
+          <span class="seg" id="view" role="group" aria-labelledby="viewLabel">
+            <button type="button" data-view="regions">Major products</button><button type="button" data-view="points">Yields at grid points</button>
+          </span>
+        </div>
+        <div class="slice" id="pointOpts" hidden>
+          <span id="ofLabel">Product</span>
+          <span class="seg" id="of" role="group" aria-labelledby="ofLabel"></span>
+          <label class="check"><input type="checkbox" id="iso" checked> Surfaces of equal yield</label>
+        </div>
+        <p class="note" id="note3d"></p>
+      </figure>
+    </div>
+
+    <div class="pair lower">
+      <section aria-labelledby="hProd">
+        <h3 id="hProd">Product yields</h3>
+        <p class="at" id="at"></p>
+        <div class="prod" id="prod"></div>
+        <p class="note" style="margin-top:12px">Point at a plot to read the yields for that starting mixture; click to keep it. The boxes show or hide a product in the major-product plots.</p>
+      </section>
+      <figure>
+        <div class="maphead">
+          <h3 id="capMap"></h3>
+          <div class="control">
+            <div class="row"><label for="cut">Major product: yield above</label><output id="cutOut" for="cut"></output></div>
+            <div class="row"><input type="range" id="cut" min="5" max="95" step="5" value="50"><button class="reset" id="cutReset" type="button">Reset to 50%</button></div>
+          </div>
+        </div>
+        <div class="plot" id="plotMap"></div>
+        <div class="slice" id="slice" hidden>
+          <span id="holdLabel">Hold constant</span>
+          <span class="seg" id="hold" role="group" aria-labelledby="holdLabel"></span>
+          <input type="range" id="level" min="0" max="20" step="1" aria-label="Concentration held constant"><output id="levelOut" for="level"></output>
+        </div>
+        <p class="note" id="noteMap"></p>
+      </figure>
+    </div>
+    </div>
+  </main>
+</div>
+
+<script src="plotly.min.js"></script>
+<script src="data.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const N = 21, F = 81, UP = 4;                              // grid points, display points, ratio
+const GRID = Array.from({length: N}, (_, i) => 0.1 + 0.04 * i);
+const FINE = Array.from({length: F}, (_, i) => 0.1 + 0.01 * i);
+const INK = '#1b2422', BLANK = '#e3e6e4';
+// No quoted font names here: they break Plotly's image export.
+const FONT = {family: 'Source Sans Pro, Segoe UI, Helvetica Neue, Arial, sans-serif', size: 14, color: INK};
+const TICKS = [0.1, 0.3, 0.5, 0.7, 0.9];
+
+const sub = s => s[0] + [...s.slice(1)].map(d => '₀₁₂₃₄₅₆₇₈₉'[d]).join('');
+const init = s => `[${sub(s)}]₀`;
+const pct = v => `${(100 * Math.max(0, v)).toFixed(v < 0.0995 ? 1 : 0)}%`;
+const pct1 = v => `${(100 * Math.max(0, v)).toFixed(1)}%`;
+const clamp01 = v => Math.min(1, Math.max(0, v));
+
+function decode(b64) {
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  return Float32Array.from(new Uint16Array(bytes.buffer), q => q / 60000 - 0.05);
+}
+function tint(hex, t) {                                    // white -> product colour
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const a = 0.12 + 0.88 * t;
+  return `rgb(${c.map(v => Math.round(255 + (v - 255) * a)).join(',')})`;
+}
+function shade(hex, t = 0.6) {
+  return `rgb(${[1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * t)).join(',')})`;
+}
+
+for (const n of NETWORKS) for (const p of n.products) {
+  p.v = decode(p.q); if (p.smooth) p.s = decode(p.smooth);
+}
+
+/* ---------- state ---------- */
+const st = {net: null, cut: 0.5, axis: 2, sel: [10, 10, 10], hover: null, on: new Set(),
+  view: 'regions', of: null, iso: true};                    // three-reactant 3-D view: regions, or yields of one product at grid points
+const is3 = () => st.net.reactants.length === 3;
+const shown = () => st.net.products.filter(p => st.on.has(p.name));
+const freeAxes = () => is3() ? [0, 1, 2].filter(a => a !== st.axis) : [0, 1];
+// Reactants on the map's x and y axes. Two-reactant maps have the second reactant along x.
+const mapAxes = () => is3() ? freeAxes() : [1, 0];
+// Reactants along x, y and z of the three-reactant box: first, third, second (vertical).
+const BOX = [0, 2, 1];
+const at = (p, ix) => is3() ? p.v[(ix[0] * N + ix[1]) * N + ix[2]] : p.v[ix[0] * N + ix[1]];
+const nearest = c => Math.max(0, Math.min(N - 1, Math.round((c - 0.1) / 0.04)));
+
+/* Yield of one product on a plane, F x F, row = second free reactant. */
+function plane(p, axis = st.axis, level = st.sel[st.axis]) {
+  const z = Array.from({length: F}, () => new Float32Array(F));
+  if (p.s) { for (let i = 0; i < F; i++) for (let j = 0; j < F; j++) z[j][i] = p.s[i * F + j]; return z; }
+  const [a, b] = [0, 1, 2].filter(k => k !== axis), step = [N * N, N, 1];
+  const g = (i, j) => p.v[i * step[a] + j * step[b] + level * step[axis]];
+  for (let x = 0; x < F; x++) for (let y = 0; y < F; y++) {
+    const i = Math.min(N - 2, x / UP | 0), j = Math.min(N - 2, y / UP | 0), u = x / UP - i, w = y / UP - j;
+    z[y][x] = (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - w) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * w;
+  }
+  return z;
+}
+/* The same plane laid out as on the map: row = reactant on the y axis. */
+function mapPlane(p, axis, level) {
+  const z = plane(p, axis, level);
+  return is3() ? z : z.map((_, y) => Float32Array.from(z, row => row[y]));
+}
+/* Index of the product with the highest yield in every cell. */
+function leaders(planes) {
+  return Array.from({length: F}, (_, y) => Int8Array.from({length: F}, (_, x) => {
+    let k = -1, m = -Infinity;
+    planes.forEach((z, i) => { if (z[y][x] > m) { m = z[y][x]; k = i; } });
+    return k;
+  }));
+}
+/* Map as an image: colour of the leading product above the cutoff, grey elsewhere. Row 0 = low end of the y axis. */
+function paint(list, planes, cut, size) {
+  const o = document.createElement('canvas'); o.width = o.height = size;
+  const im = new ImageData(size, size), px = new Uint32Array(im.data.buffer), rgb = c => { const [r, g, b] = c; return (255 << 24 | b << 16 | g << 8 | r) >>> 0; };
+  const ramp = list.map(p => Array.from({length: 256}, (_, t) => rgb(tint(p.color, t / 255).match(/\d+/g).map(Number))));
+  const blank = rgb([1, 3, 5].map(i => parseInt(BLANK.slice(i, i + 2), 16)));
+  for (let y = 0; y < size; y++) {
+    const fy = y / (size - 1) * (F - 1), j = Math.min(F - 2, fy | 0), w = fy - j;
+    for (let x = 0; x < size; x++) {
+      const fx = x / (size - 1) * (F - 1), i = Math.min(F - 2, fx | 0), u = fx - i;
+      let k = -1, m = cut;
+      for (let q = 0; q < planes.length; q++) {
+        const a = planes[q][j], b = planes[q][j + 1], v = (a[i] * (1 - u) + a[i + 1] * u) * (1 - w) + (b[i] * (1 - u) + b[i + 1] * u) * w;
+        if (v > m) { m = v; k = q; }
+      }
+      px[y * size + x] = k < 0 ? blank : ramp[k][255 * clamp01(m) | 0];
+    }
+  }
+  o.getContext('2d').putImageData(im, 0, 0);
+  return o;
+}
+function flipped(c) {
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
+  const g = o.getContext('2d'); g.translate(0, c.height); g.scale(1, -1); g.drawImage(c, 0, 0);
+  return o;
+}
+
+/* ---------- surfaces of 3-D regions: marching tetrahedra ----------
+   The grid is padded with one layer of "below cutoff" at the same coordinates as the
+   boundary, so every region comes out closed, with flat faces on the walls of the box. */
+const M = N + 2, TETS = [[0, 1, 3, 7], [0, 1, 5, 7], [0, 2, 3, 7], [0, 2, 6, 7], [0, 4, 5, 7], [0, 4, 6, 7]];
+const PC = Float64Array.from({length: M}, (_, i) => GRID[Math.max(0, Math.min(N - 1, i - 1))]);
+function region(p, cut, open = false) {                    // open: leave out the faces on the walls
+  const val = new Float32Array(M * M * M).fill(-1);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (let k = 0; k < N; k++)
+    val[((i + 1) * M + j + 1) * M + k + 1] = p.v[(i * N + j) * N + k];
+  const X = [], Y = [], Z = [], I = [], J = [], K = [], seen = new Map(), M3 = M ** 3;
+  const lat = id => [id / (M * M) | 0, (id / M | 0) % M, id % M];
+  const cross = (a, b) => {
+    const t = (cut - val[a]) / (val[b] - val[a]), A = lat(a), B = lat(b);
+    return {key: a < b ? a * M3 + b : b * M3 + a,
+      l: A.map((c, d) => c + t * (B[d] - c)), r: A.map((c, d) => PC[c] + t * (PC[B[d]] - PC[c]))};
+  };
+  const wall = tri => {                                    // which wall of the box, or 0
+    for (let d = 0; d < 3; d++) for (const [s, c] of [[1, GRID[0]], [2, GRID[N - 1]]])
+      if (tri.every(q => Math.abs(q.r[d] - c) < 1e-9)) return 2 * d + s;
+    return 0;
+  };
+  const add = (q, w) => {
+    const key = w * M3 * M3 + q.key;
+    let n = seen.get(key);
+    if (n === undefined) { n = X.length; seen.set(key, n); X.push(q.r[0]); Y.push(q.r[1]); Z.push(q.r[2]); }
+    return n;
+  };
+  const triangle = (a, b, c, out) => {                     // wind so that the normal points out
+    const u = b.l.map((v, d) => v - a.l[d]), w = c.l.map((v, d) => v - a.l[d]);
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) [b, c] = [c, b];
+    const f = wall([a, b, c]);
+    if (open && f) return;
+    const t = [add(a, f), add(b, f), add(c, f)];
+    if (t[0] !== t[1] && t[1] !== t[2] && t[0] !== t[2]) { I.push(t[0]); J.push(t[1]); K.push(t[2]); }
+  };
+  const corner = [0, 1, 2, 3, 4, 5, 6, 7].map(b => (b >> 2 & 1) * M * M + (b >> 1 & 1) * M + (b & 1));
+  for (let i = 0; i < M - 1; i++) for (let j = 0; j < M - 1; j++) for (let k = 0; k < M - 1; k++) {
+    const o = (i * M + j) * M + k, id = corner.map(c => o + c), inside = id.map(n => val[n] > cut);
+    if (inside.every(v => v === inside[0])) continue;
+    for (const t of TETS) {
+      const hi = t.filter(b => inside[b]).map(b => id[b]), lo = t.filter(b => !inside[b]).map(b => id[b]);
+      if (!hi.length || !lo.length) continue;
+      const mean = s => s.map(lat).reduce((q, c) => q.map((v, d) => v + c[d] / s.length), [0, 0, 0]);
+      const mh = mean(hi), out = mean(lo).map((v, d) => v - mh[d]);
+      if (hi.length === 2) {
+        const [a, b, c, d] = [cross(hi[0], lo[0]), cross(hi[0], lo[1]), cross(hi[1], lo[1]), cross(hi[1], lo[0])];
+        triangle(a, b, c, out); triangle(a, c, d, out);
+      } else {
+        const [one, three] = hi.length === 1 ? [hi[0], lo] : [lo[0], hi];
+        triangle(...three.map(q => cross(one, q)), out);
+      }
+    }
+  }
+  return {x: X, y: Y, z: Z, i: I, j: J, k: K};
+}
+
+/* Split one yield surface exactly where it stops being the highest: [part on top, part below others]. */
+function splitSurface(planes, n) {
+  const z = planes[n], others = planes.filter((_, i) => i !== n);
+  const parts = [0, 1].map(() => ({x: [], y: [], z: [], i: [], j: [], k: [], seen: new Map()}));
+  const lead = (a, b) => others.reduce((m, o) => Math.min(m, z[b][a] - o[b][a]), 1);
+  const vertex = (m, q) => {
+    let v = m.seen.get(q.key);
+    if (v === undefined) { v = m.x.length; m.seen.set(q.key, v); m.x.push(q.p[0]); m.y.push(q.p[1]); m.z.push(q.p[2]); }
+    return v;
+  };
+  const clip = (tri, sign, m) => {
+    const poly = [];
+    for (let k = 0; k < 3; k++) {
+      const a = tri[k], b = tri[(k + 1) % 3];
+      if (a.d * sign >= 0) poly.push(a);
+      if (a.d * b.d < 0) {
+        const t = a.d / (a.d - b.d), lo = Math.min(a.key, b.key), hi = Math.max(a.key, b.key);
+        poly.push({key: (lo + 1) * F * F + hi, p: a.p.map((c, d) => c + t * (b.p[d] - c))});
+      }
+    }
+    for (let k = 1; k + 1 < poly.length; k++) { m.i.push(vertex(m, poly[0])); m.j.push(vertex(m, poly[k])); m.k.push(vertex(m, poly[k + 1])); }
+  };
+  const node = (a, b) => ({key: b * F + a, p: [FINE[a], FINE[b], z[b][a]], d: lead(a, b)});
+  for (let y = 0; y < F - 1; y++) for (let x = 0; x < F - 1; x++) {
+    const [a, b, c, d] = [node(x, y), node(x + 1, y), node(x + 1, y + 1), node(x, y + 1)];
+    for (const tri of [[a, b, c], [a, c, d]]) { clip(tri, 1, parts[0]); if (others.length) clip(tri, -1, parts[1]); }
+  }
+  return parts.map(({seen, ...m}) => m);
+}
+
+/* Line where a surface crosses the cutoff (marching triangles on the display grid). */
+function cutLine(z, cut) {
+  const X = [], Y = [], Z = [];
+  const tri = pts => {
+    const e = [];
+    for (let k = 0; k < 3; k++) {
+      const [a, b] = [pts[k], pts[(k + 1) % 3]];
+      if (a[2] > cut !== b[2] > cut) { const t = (cut - a[2]) / (b[2] - a[2]); e.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+    }
+    if (e.length === 2) { X.push(e[0][0], e[1][0], null); Y.push(e[0][1], e[1][1], null); Z.push(cut + 0.004, cut + 0.004, null); }        // just above the surface
+  };
+  for (let y = 0; y < F - 1; y++) for (let x = 0; x < F - 1; x++) {
+    const p = (a, b) => [FINE[a], FINE[b], z[b][a]];
+    tri([p(x, y), p(x + 1, y), p(x + 1, y + 1)]); tri([p(x, y), p(x + 1, y + 1), p(x, y + 1)]);
+  }
+  return {x: X, y: Y, z: Z};
+}
+
+/* ---------- plots ---------- */
+const RESET = {name: 'Reset view', title: 'Reset view', icon: Plotly.Icons.home, click: () => { camera = null; draw3d(); }};
+const CONFIG = name => ({responsive: true, displaylogo: false,
+  modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d', 'zoomIn2d', 'zoomOut2d', 'resetCameraDefault3d', 'resetCameraLastSave3d', 'tableRotation', 'hoverClosest3d'],
+  modeBarButtonsToAdd: name === '3d' ? [RESET] : [],
+  toImageButtonOptions: {format: 'png', scale: 3, filename: `${st.net.id}_${name}`}});
+
+const EYE3 = {x: -0.8, y: -1.39, z: 0.86};
+let camera = null, meshes = [], rest = [];                // camera: set once the user has turned the plot
+/* Translucent regions blend correctly only when the farthest one is drawn first. */
+function byDepth() {
+  const eye = camera ? camera.eye : EYE3;
+  const mid = m => ['x', 'y', 'z'].reduce((s, d) => s + eye[d] * m[d].reduce((a, v) => a + v, 0) / m[d].length, 0);
+  return meshes.map(m => [mid(m), m]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+}
+let layout3d;
+function draw3d() {
+  const net = st.net, r = net.reactants, list = shown();
+  const axis = title => ({title: {text: title, font: {size: 15}}, tickvals: TICKS, range: [0.08, 0.92], showbackground: false,
+    gridcolor: '#dfe3e1', linecolor: '#8d9794', showline: true, zeroline: false, showspikes: false, tickfont: {size: 12}});
+  const light = {lightposition: {x: 0, y: 0, z: 1e5}, flatshading: false};
+  let scene; meshes = []; rest = [];
+  if (is3()) {
+    if (points()) drawPoints(light);
+    else for (const p of list) {
+      const g = p.peak > st.cut ? region(p, st.cut) : {i: []}, xyz = [g.x, g.y, g.z];
+      // Exchanging two axes mirrors the shape, so the triangles are turned over (j <-> k).
+      const m = {x: xyz[BOX[0]], y: xyz[BOX[1]], z: xyz[BOX[2]], i: g.i, j: g.k, k: g.j};
+      if (m.i.length) meshes.push({type: 'mesh3d', name: sub(p.name), ...m, color: p.color, opacity: 0.5, ...light,
+        lighting: {ambient: 0.85, diffuse: 0.25, specular: 0, roughness: 1, fresnel: 0, facenormalsepsilon: 0, vertexnormalsepsilon: 0},
+        hovertemplate: `Edge of the ${sub(p.name)} region<br>${r.map((s, d) => `${init(s)} %{${'xyz'[BOX.indexOf(d)]}:.2f} M`).join('<br>')}<extra></extra>`});
+    }
+    const c = GRID[st.sel[st.axis]], [a, b] = freeAxes(), box = [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9], [0.1, 0.1]];
+    const line = [[], [], []];
+    for (const q of box) { line[st.axis].push(c); line[a].push(q[0]); line[b].push(q[1]); }
+    rest.push({type: 'scatter3d', mode: 'lines', x: line[BOX[0]], y: line[BOX[1]], z: line[BOX[2]], line: {color: INK, width: 4}, hoverinfo: 'skip'});
+    scene = {xaxis: axis(`${init(r[BOX[0]])}, M`), yaxis: axis(`${init(r[BOX[1]])}, M`), zaxis: {...axis(`${init(r[BOX[2]])}, M`), tickvals: TICKS.slice(1)}, aspectmode: 'cube',
+      camera: {eye: EYE3, center: {x: 0, y: 0, z: -0.05}, projection: {type: 'orthographic'}}};
+  } else {
+    const planes = list.map(p => plane(p));
+    list.forEach((p, n) => {
+      splitSurface(planes, n).forEach((m, below) => {
+        if (m.i.length) rest.push({type: 'mesh3d', name: sub(p.name), ...m, color: p.color, opacity: below ? 0.28 : 1, ...light,
+          lighting: {ambient: 0.86, diffuse: 0.22, specular: 0, roughness: 1, fresnel: 0},
+          hovertemplate: `${sub(p.name)} yield %{z:.0%}<br>${init(r[0])} %{x:.2f} M<br>${init(r[1])} %{y:.2f} M<extra></extra>`});
+      });
+      const l = cutLine(planes[n], st.cut);
+      if (l.x.length) rest.push({type: 'scatter3d', mode: 'lines', ...l, line: {color: INK, width: 4}, hoverinfo: 'skip', connectgaps: false});
+    });
+    scene = {xaxis: axis(`${init(r[0])}, M`), yaxis: axis(`${init(r[1])}, M`),
+      zaxis: {...axis(narrow() ? '' : 'Yield'), range: [0, 1], tickvals: [0.25, 0.5, 0.75, 1], tickformat: '.0%'},
+      aspectmode: 'manual', aspectratio: narrow() ? {x: 0.8, y: 0.8, z: 0.68} : {x: 1, y: 1, z: 0.85},   // smaller on a phone, so the labels fit
+      camera: {eye: {x: 1.4, y: 1.4, z: 0.78}, center: {x: 0, y: 0, z: narrow() ? -0.13 : -0.17}}};
+  }
+  rest.push(marker3d());
+  if (camera) scene.camera = camera;
+  layout3d = {scene, margin: {l: 0, r: 0, t: 0, b: 0},
+    showlegend: false, font: FONT, paper_bgcolor: '#fff', hoverlabel: {bgcolor: '#fff', bordercolor: INK, font: {...FONT, size: 14}}};
+  if (points()) scene.domain = narrow() ? {y: [0.17, 1]} : {x: [0, 0.86]};   // room for the colour bar
+  meshes = byDepth();
+  return Plotly.react('plot3d', [...meshes, ...rest], layout3d, CONFIG('3d'));
+}
+function turned() {
+  camera = $('plot3d')._fullLayout.scene._scene.getCamera();
+  if (!is3()) return;
+  const order = byDepth();
+  if (order.some((m, i) => m !== meshes[i])) { meshes = order; layout3d.scene.camera = camera; Plotly.react('plot3d', [...meshes, ...rest], layout3d, CONFIG('3d')); }
+}
+/* Final yields of one product: a dot at every second grid point, larger and lighter for a higher yield,
+   and surfaces of equal yield at a quarter, half and three quarters of the range. */
+const DOT_STEP = 2, LEVELS = [[0.25, '#3b528b'], [0.5, '#21918c'], [0.75, '#5ec962']];   // viridis at those levels
+const points = () => is3() && st.view === 'points';
+const narrow = () => $('plot3d').clientWidth < 460;        // phone: colour bar below the box instead of beside it
+function yieldRange(p) {
+  if (!p.range) p.range = [Math.max(0, p.v.reduce((a, v) => Math.min(a, v))), p.v.reduce((a, v) => Math.max(a, v))];
+  return p.range;
+}
+const isoYields = p => { const [lo, hi] = yieldRange(p); return LEVELS.map(([f]) => lo + f * (hi - lo)); };
+function drawPoints(light) {
+  const p = st.of, r = st.net.reactants, [lo, hi] = yieldRange(p), xyz = [[], [], []], v = [];
+  for (let i = 0; i < N; i += DOT_STEP) for (let j = 0; j < N; j += DOT_STEP) for (let k = 0; k < N; k += DOT_STEP) {
+    [i, j, k].forEach((q, d) => xyz[d].push(GRID[q])); v.push(Math.max(0, at(p, [i, j, k])));
+  }
+  const ticks = [lo, ...isoYields(p), hi];
+  rest.push({type: 'scatter3d', mode: 'markers', name: sub(p.name), x: xyz[BOX[0]], y: xyz[BOX[1]], z: xyz[BOX[2]], text: v.map(pct1),
+    marker: {size: v.map(q => 2.5 + 9.5 * (q - lo) / (hi - lo)), color: v, colorscale: 'Viridis', cmin: lo, cmax: hi, opacity: 1, line: {width: 0},
+      colorbar: {title: {text: `Yield of ${sub(p.name)}${narrow() ? '' : '<br>\u00a0'}`, side: 'top', font: {size: 14}}, tickvals: ticks, ticktext: ticks.map(pct1), ticks: 'inside', ticklen: 16, tickwidth: 2,
+        tickcolor: INK, thickness: 16, outlinewidth: 0, ...(narrow() ? {orientation: 'h', len: 0.9, x: 0.5, y: 0, yanchor: 'bottom'} : {len: 0.76, x: 1, xanchor: 'right', y: 0.5})}},
+    hovertemplate: `${sub(p.name)} yield %{text}<br>${r.map((s, d) => `${init(s)} %{${'xyz'[BOX.indexOf(d)]}:.2f} M`).join('<br>')}<extra></extra>`});
+  if (st.iso) isoYields(p).forEach((c, n) => {
+    const g = region(p, c, true), q = [g.x, g.y, g.z];
+    if (g.i.length) meshes.push({type: 'mesh3d', x: q[BOX[0]], y: q[BOX[1]], z: q[BOX[2]], i: g.i, j: g.k, k: g.j, color: LEVELS[n][1], opacity: 0.55, ...light,
+      lighting: {ambient: 0.85, diffuse: 0.25, specular: 0, roughness: 1, fresnel: 0}, hoverinfo: 'skip'});
+  });
+}
+/* Selected starting mixture: a point in the box, or a vertical line through the surfaces. */
+function marker3d() {
+  const c = st.sel.map(i => GRID[i]);
+  if (is3()) return {type: 'scatter3d', mode: 'markers', x: [c[BOX[0]]], y: [c[BOX[1]]], z: [c[BOX[2]]],
+    marker: points() ? {size: 17, symbol: 'circle-open', color: INK, line: {color: INK, width: 3}} : {size: 6, color: INK, line: {color: '#fff', width: 2}}, hoverinfo: 'skip'};
+  const dots = shown().map(p => ({z: clamp01(at(p, st.sel)), c: p.color})).sort((a, b) => a.z - b.z), n = dots.length + 2;
+  return {type: 'scatter3d', mode: 'lines+markers', x: Array(n).fill(c[0]), y: Array(n).fill(c[1]), z: [0, ...dots.map(d => d.z), 1],
+    line: {color: INK, width: 5}, marker: {size: [0, ...dots.map(() => 7), 0], color: [INK, ...dots.map(d => d.c), INK], line: {color: INK, width: 1}}, hoverinfo: 'skip'};
+}
+
+function drawMap() {
+  const net = st.net, list = shown(), planes = list.map(p => mapPlane(p)), lead = leaders(planes), [a, b] = mapAxes();
+  const text = lead.map((row, y) => Array.from(row, (k, x) => {
+    if (k < 0) return 'No product shown';
+    const v = planes[k][y][x];
+    return `${v > st.cut ? '' : 'Highest: '}${sub(list[k].name)} ${pct(v)}`;
+  }));
+  const image = {source: flipped(paint(list, planes, st.cut, 400)).toDataURL(), xref: 'x', yref: 'y', x: 0.1, y: 0.1, sizex: 0.8, sizey: 0.8,
+    xanchor: 'left', yanchor: 'bottom', sizing: 'stretch', layer: 'below'};
+  // The coloured map is the image; this invisible heatmap only carries the hover text.
+  const traces = [{type: 'heatmap', x: FINE, y: FINE, z: text.map(r => r.map(() => 0)), text, opacity: 0, showscale: false,
+    hovertemplate: `%{text}<br>${init(net.reactants[a])} %{x:.2f} M<br>${init(net.reactants[b])} %{y:.2f} M<extra></extra>`}];
+  list.forEach((p, i) => {
+    if (p.peak <= st.cut) return;
+    traces.push({type: 'contour', x: FINE, y: FINE, z: planes[i], autocontour: false, contours: {start: st.cut, end: st.cut, size: 1, coloring: 'none'},
+      line: {color: shade(p.color), width: 2, dash: 'dash'}, hoverinfo: 'skip', showscale: false, showlegend: false});
+  });
+  traces.push({type: 'scatter', mode: 'markers', x: [GRID[st.sel[a]]], y: [GRID[st.sel[b]]], hoverinfo: 'skip', cliponaxis: false,
+    marker: {size: 13, color: 'rgba(255,255,255,.85)', line: {color: INK, width: 2.5}}});
+  const axis = title => ({title: {text: title, font: {size: 15}, standoff: 10}, range: [0.095, 0.905], tickvals: TICKS, ticks: 'outside',
+    tickcolor: '#8d9794', showgrid: false, zeroline: false, constrain: 'domain'});
+  return Plotly.react('plotMap', traces, {xaxis: axis(`${init(net.reactants[a])}, M`),
+    yaxis: {...axis(`${init(net.reactants[b])}, M`), scaleanchor: 'x'}, uirevision: `${net.id}/${st.axis}`, images: [image],
+    margin: {l: 58, r: 12, t: 30, b: 52}, showlegend: false, font: FONT, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+    dragmode: false, hoverlabel: {bgcolor: '#fff', bordercolor: INK, font: {...FONT, size: 14}}}, CONFIG(is3() ? 'slice' : 'map'));
+}
+
+/* ---------- text and controls ---------- */
+function captions() {
+  const c = pct(st.cut), r = st.net.reactants, any = shown().some(p => p.peak > st.cut);
+  $('cutOut').value = c;
+  if (is3()) {
+    if (points()) {
+      $('cap3d').textContent = `Yield of ${sub(st.of.name)} at grid points`;
+      $('note3d').textContent = `Each dot is a computed yield, shown at every second grid point (0.08 M apart). Larger, lighter dots mean a higher yield.${
+        st.iso ? ` The surfaces join mixtures with equal yields of ${isoYields(st.of).map(pct1).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : ''} The black frame marks the slice shown in the map.`;
+    } else {
+    $('cap3d').textContent = `Where each product’s yield exceeds ${c}`;
+    $('note3d').textContent = any ? 'Drag to rotate, scroll to zoom. The black frame marks the slice shown in the map.'
+      : `No product shown here reaches ${c}. Lower the cutoff or turn on more products.`;
+    }
+    $('capMap').textContent = `Major product on the slice ${init(r[st.axis])} = ${GRID[st.sel[st.axis]].toFixed(2)} M`;
+    $('levelOut').value = `${GRID[st.sel[st.axis]].toFixed(2)} M`;
+  } else {
+    $('cap3d').textContent = 'Yield of each product';
+    $('note3d').textContent = `Drag to rotate, scroll to zoom. Surfaces are solid where that product has the highest yield. Black lines mark ${c} yield.`;
+    $('capMap').textContent = 'Major product for each starting mixture';
+  }
+  $('noteMap').textContent = `Colour shows the product with the highest yield, darker as the yield rises. Grey: no product above ${c}. Dashed lines: where a product’s yield crosses ${c}.`;
+}
+
+function products() {
+  const box = $('prod'); box.textContent = '';
+  const group = (title, list) => {
+    if (!list.length) return;
+    const g = document.createElement('div'); g.className = 'group'; g.textContent = title; box.append(g);
+    for (const p of list) {
+      const label = document.createElement('label'), cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = st.on.has(p.name); cb.style.accentColor = p.color;
+      cb.addEventListener('change', () => { cb.checked ? st.on.add(p.name) : st.on.delete(p.name); render(); });
+      label.append(cb, sub(p.name));
+      const track = document.createElement('div'), bar = document.createElement('i'), mark = document.createElement('b');
+      track.className = 'track'; bar.style.background = p.color; track.append(bar, mark);
+      const val = document.createElement('span'), peak = document.createElement('span');
+      val.className = 'val'; peak.className = 'peak'; peak.textContent = `max ${pct(p.peak)}`;
+      box.append(label, track, val, peak);
+      p.ui = {label, track, bar, mark, val, peak};
+    }
+  };
+  group('Major products, above 50% somewhere on the grid', st.net.products.filter(p => p.major));
+  group('Minor products', st.net.products.filter(p => !p.major));
+}
+function readout() {
+  const ix = st.hover || st.sel;
+  $('at').textContent = `At ${st.net.reactants.map((s, d) => `${init(s)} = ${GRID[ix[d]].toFixed(2)} M`).join(', ')}`;
+  for (const p of st.net.products) {
+    const v = at(p, ix), u = p.ui;
+    u.bar.style.width = `${100 * clamp01(v)}%`; u.mark.style.left = `${100 * st.cut}%`; u.val.textContent = pct(v);
+    for (const e of [u.track, u.val, u.peak]) e.classList.toggle('off', !st.on.has(p.name));
+  }
+}
+
+function graph() {
+  const net = st.net, W = 520, H = 300, m = 30, col = Object.fromEntries(net.products.map(p => [p.name, p.color]));
+  const at = k => { const [x, y] = net.layout[k]; return [m + x * (W - 2 * m), m + y * (H - 2 * m)]; };
+  let lines = '', nodes = '';
+  for (const r of net.reactions) for (const [side, inward] of [[r.lhs, true], [r.rhs, false]]) for (const [c, s] of side) {
+    const S = at(s), R = at(r.name), d = Math.hypot(R[0] - S[0], R[1] - S[1]), u = [(R[0] - S[0]) / d, (R[1] - S[1]) / d];
+    const p = [S[0] + u[0] * 19, S[1] + u[1] * 19], q = [R[0] - u[0] * 18, R[1] - u[1] * 18], [f, t] = inward ? [p, q] : [q, p];
+    lines += `<line x1="${f[0]}" y1="${f[1]}" x2="${t[0]}" y2="${t[1]}" stroke="#8d9794" stroke-width="1.6" marker-end="url(#ar)"/>`;
+    if (c > 1) nodes += `<text class="coef" x="${p[0] + 0.36 * (q[0] - p[0])}" y="${p[1] + 0.36 * (q[1] - p[1])}">${c}</text>`;
+  }
+  for (const s of net.species) {
+    const [x, y] = at(s), re = net.reactants.includes(s), fill = re ? INK : col[s] ? tint(col[s], 0.3) : '#fff';
+    nodes += `<circle cx="${x}" cy="${y}" r="16" fill="${fill}" stroke="${re ? INK : col[s] || '#8d9794'}" stroke-width="2"/><text x="${x}" y="${y}" fill="${re ? '#fff' : INK}">${sub(s)}</text>`;
+  }
+  for (const r of net.reactions) {
+    const [x, y] = at(r.name);
+    nodes += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" transform="rotate(45 ${x} ${y})" fill="#fff" stroke="${INK}" stroke-width="1.4"/><text x="${x}" y="${y}" font-style="italic">${sub(r.name)}</text>`;
+  }
+  $('graph').innerHTML = `<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 .8 7.4 4 0 7.2z" fill="#8d9794"/></marker></defs>${lines}${nodes}`;
+  const side = l => l.map(([c, s]) => (c > 1 ? c + '\u202f' : '') + sub(s)).join(' + ');
+  const num = k => k >= 1000 ? Math.round(k).toLocaleString('en') : String(+k.toPrecision(3));
+  $('rx').innerHTML = net.reactions.map(r => `<tr><td>${sub(r.name)}</td><td>${side(r.lhs)} ⇌ ${side(r.rhs)}</td><td class="n" title="${r.kf}">${num(r.kf)}</td><td class="n" title="${r.kb}">${num(r.kb)}</td></tr>`).join('');
+}
+
+/* ---------- thumbnails: the map, or the three visible faces of the box ---------- */
+function thumb(net, canvas) {
+  const keep = st.net; st.net = net;
+  const S = 104, g = canvas.getContext('2d'); canvas.width = canvas.height = S;
+  const face = (axis, level) => {
+    return paint(net.products, net.products.map(p => mapPlane(p, axis, level)), 0.5, F);
+  };
+  const put = (img, o, u, v) => { g.setTransform(u[0] / F, u[1] / F, v[0] / F, v[1] / F, o[0], o[1]); g.drawImage(img, 0, 0); };
+  if (net.reactants.length === 2) put(face(2, 0), [4, S - 4], [S - 8, 0], [0, 8 - S]);
+  else {                                                   // the same view as the 3-D box
+    const w = 44, h = 25, t = 50, c = [S / 2, S - 2];
+    const dir = [[w, -h], [0, -t], [-w, -h]];              // first reactant to the right, second up, third to the left
+    put(face(2, 0), c, dir[0], dir[1]);
+    put(face(0, 0), c, dir[1], dir[2]);
+    put(face(1, N - 1), [c[0], c[1] - t], dir[0], dir[2]);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.beginPath();
+    for (const e of [[0, 0], [-w, -h], [w, -h]]) { g.moveTo(c[0], c[1] - t); g.lineTo(c[0] + e[0], c[1] - t + e[1]); }
+    g.moveTo(c[0], c[1]); g.lineTo(c[0], c[1] - t); g.stroke();
+  }
+  st.net = keep;
+}
+
+/* ---------- wiring ---------- */
+const later = fn => { let id = 0; return () => { cancelAnimationFrame(id); id = requestAnimationFrame(fn); }; };
+function render() { captions(); readout(); return Promise.all([draw3d(), drawMap()]); }
+const renderSoon = later(render);
+
+function choose(ix) {
+  st.sel = ix; st.hover = null;
+  if (is3()) $('level').value = ix[st.axis];
+  renderSoon();
+}
+function setAxis(a) {
+  st.axis = a; $('level').value = st.sel[a];
+  [...$('hold').children].forEach((b, i) => b.setAttribute('aria-pressed', i === a));
+}
+function viewButtons() {
+  for (const b of $('view').children) b.setAttribute('aria-pressed', b.dataset.view === st.view);
+  if (st.of) [...$('of').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === sub(st.of.name)));
+  $('pointOpts').hidden = !points();
+}
+function select(id) {
+  const net = NETWORKS.find(n => n.id === id) || NETWORKS[0];
+  st.net = net; st.sel = net.reactants.map(() => 10); st.hover = null; st.on = new Set(net.products.map(p => p.name));
+  document.querySelectorAll('.net').forEach(b => {
+    b.setAttribute('aria-current', b.dataset.id === net.id);
+    const l = b.parentElement;                             // on phones the lists scroll sideways
+    if (b.dataset.id === net.id && l.scrollWidth > l.clientWidth) l.scrollLeft = b.offsetLeft - l.offsetLeft - 12;
+  });
+  $('title').textContent = net.id;
+  $('facts').textContent = `Reactants ${net.reactants.map(sub).join(', ')}; ${net.species.length} species; ${net.reactions.length} reversible reactions; switchability degree ${+net.switchability.toPrecision(3)}`;
+  $('slice').hidden = $('views').hidden = !is3();
+  if (is3()) {
+    st.of = net.products[0];
+    $('of').replaceChildren(...net.products.map(p => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = sub(p.name);
+      b.addEventListener('click', () => { st.of = p; viewButtons(); captions(); draw3d(); }); return b;
+    }));
+    $('hold').replaceChildren(...net.reactants.map((s, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = init(s);
+      b.addEventListener('click', () => { setAxis(i); render(); }); return b;
+    }));
+    setAxis(2);
+  }
+  camera = null; viewButtons();
+  products(); graph();
+  // The plot type changes between networks, so start from clean plots.
+  Plotly.purge('plot3d'); Plotly.purge('plotMap');
+  return render().then(listen);
+}
+function listen() {
+  const map = $('plotMap'), box = $('plot3d');
+  for (const e of [map, box]) for (const t of ['plotly_hover', 'plotly_unhover', 'plotly_click', 'plotly_relayout', 'plotly_relayouting']) e.removeAllListeners(t);
+  box.on('plotly_relayouting', turned); box.on('plotly_relayout', turned);
+  const fromMap = p => { const ix = [...st.sel], [a, b] = mapAxes(); ix[a] = nearest(p.x); ix[b] = nearest(p.y); return ix; };
+  const from3d = p => is3() ? [0, 1, 2].map(d => nearest([p.x, p.y, p.z][BOX.indexOf(d)])) : [nearest(p.x), nearest(p.y)];
+  for (const [e, f] of [[map, fromMap], [box, from3d]]) {
+    e.on('plotly_hover', d => { st.hover = f(d.points[0]); readout(); });
+    e.on('plotly_unhover', () => { st.hover = null; readout(); });
+  }
+  map.on('plotly_click', d => choose(fromMap(d.points[0])));
+  // In 3-D, Plotly reports a click as soon as the button goes down, even when a rotation starts.
+  // Remember the point and act on release, only if the pointer has not moved.
+  box.on('plotly_click', d => { press.point = from3d(d.points[0]); });
+}
+const press = {x: 0, y: 0, point: null};
+$('plot3d').addEventListener('pointerdown', e => Object.assign(press, {x: e.clientX, y: e.clientY, point: st.hover}), true);
+addEventListener('pointerup', e => {
+  if (press.point && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 4) choose(press.point);
+  press.point = null;
+}, true);
+
+for (const net of NETWORKS) {
+  const b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('span');
+  b.type = 'button'; b.className = 'net'; b.dataset.id = net.id; c.setAttribute('aria-hidden', 'true');
+  t.innerHTML = `<span class="id">${net.id.replaceAll('_', '_<wbr>')}</span><span class="from">from ${net.reactants.map(sub).join(' + ')}</span>`;
+  b.append(c, t); b.addEventListener('click', () => { location.hash = net.id; });
+  $(net.reactants.length === 2 ? 'list2' : 'list3').append(b); thumb(net, c);
+}
+for (const b of $('view').children) b.addEventListener('click', () => { st.view = b.dataset.view; viewButtons(); captions(); draw3d(); });
+matchMedia('(max-width: 560px)').addEventListener('change', () => { if (!$('netPage').hidden) draw3d(); });
+$('iso').addEventListener('change', e => { st.iso = e.target.checked; captions(); draw3d(); });
+$('cut').addEventListener('input', e => { st.cut = e.target.value / 100; renderSoon(); });
+$('cutReset').addEventListener('click', () => { st.cut = 0.5; $('cut').value = 50; render(); });
+$('level').addEventListener('input', e => { st.sel[st.axis] = +e.target.value; renderSoon(); });
+/* The address decides what is shown: #information, or #<network id>. */
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1)), info = id === 'information';
+  $('infoPage').hidden = !info; $('netPage').hidden = info;
+  if (info) {
+    $('infoLink').setAttribute('aria-current', 'page');
+    document.querySelectorAll('.net').forEach(b => b.setAttribute('aria-current', 'false'));
+  } else { $('infoLink').removeAttribute('aria-current'); select(id); }
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
