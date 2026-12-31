@@ -1,0 +1,400 @@
+df3 51839
+df2 51670
+df1 37702
+
+Switchable
+df3 51768
+df2 51192
+df1 28715
+
+Graphs
+df_graph_3 51844
+df_graph_2 51860
+df_graph_1 41403
+
+El Graphs
+df_el_graph_3 51864
+df_el_graph_2 51864
+df_el_graph_1 51864
+
+g_df
+g_df_3 51768
+g_df_2 51192
+g_df_1 28715
+
+['filebase', 'n_crns_total', 'n_crns_valid', 'n_switchable', 'n_high_yield_sw', 'frac_switchable', 'frac_high_yield_sw', 'n_species', 'n_reactions', 'rxn_species_ratio', 'edge_density', 'global_efficiency', 'diameter', 'radius', 'harmonic_diameter', 'avg_shortest_path', 'algebraic_connectivity', 'laplacian_lambda_max', 'laplacian_lambda_std', 'adjacency_spectral_radius', 'adjacency_spectral_std', 'n_bridges', 'species_degree_mean', 'species_degree_std', 'species_degree_max', 'reaction_degree_mean', 'reaction_degree_max', 'betweenness_mean_all', 'betweenness_mean_species', 'betweenness_std_species', 'closeness_mean_species', 'closeness_std_species', 'eccentricity_mean_species', 'eccentricity_std_species', 'pagerank_mean_species', 'pagerank_std_species', 'species_proj_density', 'species_proj_avg_clustering', 'mean_path_reactant_to_nonreactant', 'max_path_reactant_to_nonreactant', 'reactant_betweenness_mean', 'reactant_closeness_mean', 'reactant_pagerank_mean', 'reactant_eccentricity_mean', 'reactant_constraint_mean', 'reactant_effective_size_mean'] 
+
+Combined
+combined_df_3 51768
+combined_df_2 51192
+combined_df_1 28715
+
+['filebase', 'n_crns_total', 'n_crns_valid', 'n_switchable', 'n_high_yield_sw', 'frac_switchable', 'frac_high_yield_sw', 'n_species', 'n_reactions', 'rxn_species_ratio', 'edge_density', 'global_efficiency', 'diameter', 'radius', 'harmonic_diameter', 'avg_shortest_path', 'algebraic_connectivity', 'laplacian_lambda_max', 'laplacian_lambda_std', 'adjacency_spectral_radius', 'adjacency_spectral_std', 'n_bridges', 'species_degree_mean', 'species_degree_std', 'species_degree_max', 'reaction_degree_mean', 'reaction_degree_max', 'betweenness_mean_all', 'betweenness_mean_species', 'betweenness_std_species', 'closeness_mean_species', 'closeness_std_species', 'eccentricity_mean_species', 'eccentricity_std_species', 'pagerank_mean_species', 'pagerank_std_species', 'species_proj_density', 'species_proj_avg_clustering', 'mean_path_reactant_to_nonreactant', 'max_path_reactant_to_nonreactant', 'reactant_betweenness_mean', 'reactant_closeness_mean', 'reactant_pagerank_mean', 'reactant_eccentricity_mean', 'reactant_constraint_mean', 'reactant_effective_size_mean', 'n_types_present', 'n_nonunit_rxns', 'n_dnu_zero_rxns', 'sum_abs_dnu', 'n_coef_abs2', 'mean_abs_nu', 'n_dnu_abs1', 'n_dnu_abs2plus', 'n_rxn_shape_1_1', 'n_rxn_shape_1_2', 'n_rxn_shape_1_3', 'n_rxn_shape_2_2', 'n_rxn_shape_2_3', 'n_rxn_shape_3_3', 'mean_rxn_order', 'n_rxn_order_ge3', 'type_entropy', 'n_species_deg1', 'n_species_deg2', 'n_species_deg3plus', 'n_species_nu2', 'n_species_mixed_nu', 'sum_nu_spread', 'rxn_coupling_density', 'mean_rxn_neighbours', 'stoich_rank', 'n_conservation_laws', 'n_complexes', 'n_linkage_classes', 'stoich_density', 'stoich_log10_cond', 'sub_n_rxn_touched', 'sub_n_rxn_active0', 'sub_n_coef_abs2plus', 'sub_mean_abs_nu', 'sub_n_mixed_nu', 'sub_mean_degree', 'sub_min_degree', 'sub_max_degree'] 
+
+Features
+['n_species', 'n_reactions', 'rxn_species_ratio', 'edge_density', 'global_efficiency', 'diameter', 'radius', 'harmonic_diameter', 'avg_shortest_path', 'algebraic_connectivity', 'laplacian_lambda_max', 'laplacian_lambda_std', 'adjacency_spectral_radius', 'adjacency_spectral_std', 'n_bridges', 'species_degree_mean', 'species_degree_std', 'species_degree_max', 'reaction_degree_mean', 'reaction_degree_max', 'betweenness_mean_all', 'betweenness_mean_species', 'betweenness_std_species', 'closeness_mean_species', 'closeness_std_species', 'eccentricity_mean_species', 'eccentricity_std_species', 'pagerank_mean_species', 'pagerank_std_species', 'species_proj_density', 'species_proj_avg_clustering', 'mean_path_reactant_to_nonreactant', 'max_path_reactant_to_nonreactant', 'reactant_betweenness_mean', 'reactant_closeness_mean', 'reactant_pagerank_mean', 'reactant_eccentricity_mean', 'reactant_constraint_mean', 'reactant_effective_size_mean', 'n_types_present', 'n_nonunit_rxns', 'n_dnu_zero_rxns', 'sum_abs_dnu', 'n_coef_abs2', 'mean_abs_nu', 'n_dnu_abs1', 'n_dnu_abs2plus', 'n_rxn_shape_1_1', 'n_rxn_shape_1_2', 'n_rxn_shape_1_3', 'n_rxn_shape_2_2', 'n_rxn_shape_2_3', 'n_rxn_shape_3_3', 'mean_rxn_order', 'n_rxn_order_ge3', 'type_entropy', 'n_species_deg1', 'n_species_deg2', 'n_species_deg3plus', 'n_species_nu2', 'n_species_mixed_nu', 'sum_nu_spread', 'rxn_coupling_density', 'mean_rxn_neighbours', 'stoich_rank', 'n_conservation_laws', 'n_complexes', 'n_linkage_classes', 'stoich_density', 'stoich_log10_cond', 'sub_n_rxn_touched', 'sub_n_rxn_active0', 'sub_n_coef_abs2plus', 'sub_mean_abs_nu', 'sub_n_mixed_nu', 'sub_mean_degree', 'sub_min_degree', 'sub_max_degree'] 
+
+Target
+['frac_high_yield_sw'] 
+
+
+===========================================================================
+DATASET: 1_reactant
+===========================================================================
+
+Observations: 28715
+Features: 78
+Training observations: 22972
+Test observations: 5743
+
+Running 15 CV folds for 1_reactant
+Fold 1/15
+Fold 2/15
+Fold 3/15
+Fold 4/15
+Fold 5/15
+Fold 6/15
+Fold 7/15
+Fold 8/15
+Fold 9/15
+Fold 10/15
+Fold 11/15
+Fold 12/15
+Fold 13/15
+Fold 14/15
+Fold 15/15
+
+Tuning RandomForest using all features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.20670
+Best parameters: {'model__max_depth': 30, 'model__max_features': 0.7, 'model__min_samples_leaf': 5, 'model__min_samples_split': 10, 'model__n_estimators': 860}
+
+Tuning RandomForest using top10 features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.20783
+Best parameters: {'model__max_depth': 10, 'model__max_features': 0.7, 'model__min_samples_leaf': 4, 'model__min_samples_split': 9, 'model__n_estimators': 761}
+
+Tuning RandomForest using top20 features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.20993
+Best parameters: {'model__max_depth': 30, 'model__max_features': 0.5, 'model__min_samples_leaf': 4, 'model__min_samples_split': 9, 'model__n_estimators': 771}
+
+Tuning ExtraTrees using all features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.20936
+Best parameters: {'model__max_depth': 10, 'model__max_features': 1.0, 'model__min_samples_leaf': 5, 'model__min_samples_split': 3, 'model__n_estimators': 855}
+
+Tuning ExtraTrees using top10 features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.21204
+Best parameters: {'model__max_depth': 30, 'model__max_features': 0.5, 'model__min_samples_leaf': 4, 'model__min_samples_split': 9, 'model__n_estimators': 771}
+
+Tuning ExtraTrees using top20 features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.21360
+Best parameters: {'model__max_depth': 10, 'model__max_features': 1.0, 'model__min_samples_leaf': 5, 'model__min_samples_split': 3, 'model__n_estimators': 855}
+
+Tuning GradientBoosting using all features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.20629
+Best parameters: {'model__learning_rate': np.float64(0.028835199622758663), 'model__loss': 'squared_error', 'model__max_depth': 5, 'model__min_samples_leaf': 4, 'model__n_estimators': 201, 'model__subsample': 0.85}
+
+Tuning GradientBoosting using top10 features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.20389
+Best parameters: {'model__learning_rate': np.float64(0.028835199622758663), 'model__loss': 'squared_error', 'model__max_depth': 5, 'model__min_samples_leaf': 4, 'model__n_estimators': 201, 'model__subsample': 0.85}
+
+Tuning GradientBoosting using top20 features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.20540
+Best parameters: {'model__learning_rate': np.float64(0.028835199622758663), 'model__loss': 'squared_error', 'model__max_depth': 5, 'model__min_samples_leaf': 4, 'model__n_estimators': 201, 'model__subsample': 0.85}
+
+Tuning CatBoost using all features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.21274
+Best parameters: {'model__depth': 7, 'model__iterations': 779, 'model__l2_leaf_reg': np.float64(1.8879877931383622), 'model__learning_rate': np.float64(0.022307180445233762), 'model__random_strength': np.float64(0.19089017327597843)}
+
+Tuning CatBoost using top10 features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.20874
+Best parameters: {'model__depth': 8, 'model__iterations': 889, 'model__l2_leaf_reg': np.float64(2.2827887759905128), 'model__learning_rate': np.float64(0.01368587560046799), 'model__random_strength': np.float64(2.9267581150621282)}
+
+Tuning CatBoost using top20 features — 1_reactant
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.21432
+Best parameters: {'model__depth': 8, 'model__iterations': 889, 'model__l2_leaf_reg': np.float64(2.2827887759905128), 'model__learning_rate': np.float64(0.01368587560046799), 'model__random_strength': np.float64(2.9267581150621282)}
+
+FINAL TEST COMPARISON
+   Dataset            Model Feature_set  N_features       R2      MAE     RMSE
+1_reactant         CatBoost       top20          20 0.236559 0.037955 0.069900
+1_reactant         CatBoost         all          78 0.230543 0.038102 0.070175
+1_reactant         CatBoost       top10          10 0.227427 0.038371 0.070317
+1_reactant GradientBoosting         all          78 0.224821 0.038173 0.070436
+1_reactant GradientBoosting       top20          20 0.224340 0.038241 0.070457
+1_reactant       ExtraTrees         all          78 0.223369 0.038125 0.070501
+1_reactant       ExtraTrees       top20          20 0.223256 0.038204 0.070507
+1_reactant GradientBoosting       top10          10 0.222666 0.038495 0.070533
+1_reactant     RandomForest       top10          10 0.221198 0.038442 0.070600
+1_reactant       ExtraTrees       top10          10 0.221046 0.038304 0.070607
+1_reactant     RandomForest         all          78 0.219563 0.038345 0.070674
+1_reactant     RandomForest       top20          20 0.215738 0.038352 0.070847
+
+Stable top 10:
+['rxn_species_ratio', 'n_rxn_shape_1_1', 'n_conservation_laws', 'n_rxn_shape_1_2', 'n_rxn_shape_1_3', 'stoich_log10_cond', 'betweenness_std_species', 'algebraic_connectivity', 'sub_n_rxn_active0', 'reactant_pagerank_mean']
+
+Stable top 20:
+['rxn_species_ratio', 'n_rxn_shape_1_1', 'n_conservation_laws', 'n_rxn_shape_1_2', 'n_rxn_shape_1_3', 'stoich_log10_cond', 'betweenness_std_species', 'sub_n_rxn_active0', 'algebraic_connectivity', 'pagerank_std_species', 'reactant_pagerank_mean', 'n_dnu_abs2plus', 'species_proj_avg_clustering', 'reactant_betweenness_mean', 'rxn_coupling_density', 'adjacency_spectral_radius', 'mean_path_reactant_to_nonreactant', 'n_rxn_shape_2_2', 'laplacian_lambda_max', 'mean_rxn_order']
+
+Best optimized CV model using top 20 features: CatBoost
+
+===========================================================================
+DATASET: 2_reactants
+===========================================================================
+
+Observations: 51192
+Features: 78
+Training observations: 40953
+Test observations: 10239
+
+Running 15 CV folds for 2_reactants
+Fold 1/15
+Fold 2/15
+Fold 3/15
+Fold 4/15
+Fold 5/15
+Fold 6/15
+Fold 7/15
+Fold 8/15
+Fold 9/15
+Fold 10/15
+Fold 11/15
+Fold 12/15
+Fold 13/15
+Fold 14/15
+Fold 15/15
+
+Tuning RandomForest using all features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.59015
+Best parameters: {'model__max_depth': 30, 'model__max_features': 0.7, 'model__min_samples_leaf': 5, 'model__min_samples_split': 10, 'model__n_estimators': 860}
+
+Tuning RandomForest using top10 features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.56402
+Best parameters: {'model__max_depth': 10, 'model__max_features': 0.5, 'model__min_samples_leaf': 2, 'model__min_samples_split': 9, 'model__n_estimators': 791}
+
+Tuning RandomForest using top20 features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.58601
+Best parameters: {'model__max_depth': 20, 'model__max_features': 0.5, 'model__min_samples_leaf': 2, 'model__min_samples_split': 10, 'model__n_estimators': 487}
+
+Tuning ExtraTrees using all features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.58455
+Best parameters: {'model__max_depth': 20, 'model__max_features': 1.0, 'model__min_samples_leaf': 5, 'model__min_samples_split': 5, 'model__n_estimators': 430}
+
+Tuning ExtraTrees using top10 features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.57055
+Best parameters: {'model__max_depth': 30, 'model__max_features': 0.5, 'model__min_samples_leaf': 4, 'model__min_samples_split': 9, 'model__n_estimators': 771}
+
+Tuning ExtraTrees using top20 features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.58376
+Best parameters: {'model__max_depth': 20, 'model__max_features': 0.5, 'model__min_samples_leaf': 2, 'model__min_samples_split': 10, 'model__n_estimators': 487}
+
+Tuning GradientBoosting using all features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.59241
+Best parameters: {'model__learning_rate': np.float64(0.07167013743618683), 'model__loss': 'huber', 'model__max_depth': 5, 'model__min_samples_leaf': 6, 'model__n_estimators': 414, 'model__subsample': 0.7}
+
+Tuning GradientBoosting using top10 features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.56702
+Best parameters: {'model__learning_rate': np.float64(0.04089285700048085), 'model__loss': 'squared_error', 'model__max_depth': 5, 'model__min_samples_leaf': 6, 'model__n_estimators': 676, 'model__subsample': 1.0}
+
+Tuning GradientBoosting using top20 features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.58344
+Best parameters: {'model__learning_rate': np.float64(0.04089285700048085), 'model__loss': 'squared_error', 'model__max_depth': 5, 'model__min_samples_leaf': 6, 'model__n_estimators': 676, 'model__subsample': 1.0}
+
+Tuning CatBoost using all features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.59774
+Best parameters: {'model__depth': 8, 'model__iterations': 1147, 'model__l2_leaf_reg': np.float64(1.0545384637703183), 'model__learning_rate': np.float64(0.04141740558517078), 'model__random_strength': np.float64(0.47791624922363213)}
+
+Tuning CatBoost using top10 features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.56932
+Best parameters: {'model__depth': 8, 'model__iterations': 737, 'model__l2_leaf_reg': np.float64(3.464911387927851), 'model__learning_rate': np.float64(0.04898610591598684), 'model__random_strength': np.float64(4.3645534215520865)}
+
+Tuning CatBoost using top20 features — 2_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.58870
+Best parameters: {'model__depth': 8, 'model__iterations': 1147, 'model__l2_leaf_reg': np.float64(1.0545384637703183), 'model__learning_rate': np.float64(0.04141740558517078), 'model__random_strength': np.float64(0.47791624922363213)}
+
+FINAL TEST COMPARISON
+    Dataset            Model Feature_set  N_features       R2      MAE     RMSE
+2_reactants         CatBoost         all          78 0.604880 0.048971 0.070314
+2_reactants         CatBoost       top20          20 0.600554 0.049153 0.070698
+2_reactants     RandomForest       top20          20 0.598026 0.049423 0.070921
+2_reactants     RandomForest         all          78 0.596778 0.049464 0.071032
+2_reactants GradientBoosting         all          78 0.595546 0.049345 0.071140
+2_reactants       ExtraTrees       top20          20 0.593581 0.049781 0.071313
+2_reactants GradientBoosting       top20          20 0.590927 0.049840 0.071545
+2_reactants       ExtraTrees         all          78 0.589771 0.049840 0.071646
+2_reactants         CatBoost       top10          10 0.574628 0.051184 0.072956
+2_reactants       ExtraTrees       top10          10 0.574118 0.051288 0.073000
+2_reactants GradientBoosting       top10          10 0.571102 0.051269 0.073258
+2_reactants     RandomForest       top10          10 0.565633 0.051864 0.073724
+
+Stable top 10:
+['n_conservation_laws', 'n_rxn_shape_1_2', 'n_rxn_shape_1_3', 'rxn_species_ratio', 'n_rxn_shape_1_1', 'n_rxn_shape_2_2', 'stoich_log10_cond', 'sub_n_rxn_active0', 'species_degree_mean', 'betweenness_std_species']
+
+Stable top 20:
+['n_conservation_laws', 'n_rxn_shape_1_2', 'n_rxn_shape_1_3', 'rxn_species_ratio', 'n_rxn_shape_1_1', 'n_rxn_shape_2_2', 'stoich_log10_cond', 'sub_n_rxn_active0', 'species_degree_mean', 'betweenness_std_species', 'species_proj_avg_clustering', 'algebraic_connectivity', 'n_dnu_abs2plus', 'reactant_pagerank_mean', 'sub_n_rxn_touched', 'reaction_degree_mean', 'n_linkage_classes', 'betweenness_mean_all', 'pagerank_std_species', 'reactant_constraint_mean']
+
+Best optimized CV model using top 20 features: CatBoost
+
+===========================================================================
+DATASET: 3_reactants
+===========================================================================
+
+Observations: 51768
+Features: 78
+Training observations: 41414
+Test observations: 10354
+
+Running 15 CV folds for 3_reactants
+Fold 1/15
+Fold 2/15
+Fold 3/15
+Fold 4/15
+Fold 5/15
+Fold 6/15
+Fold 7/15
+Fold 8/15
+Fold 9/15
+Fold 10/15
+Fold 11/15
+Fold 12/15
+Fold 13/15
+Fold 14/15
+Fold 15/15
+
+Tuning RandomForest using all features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.66005
+Best parameters: {'model__max_depth': 30, 'model__max_features': 0.7, 'model__min_samples_leaf': 5, 'model__min_samples_split': 10, 'model__n_estimators': 860}
+
+Tuning RandomForest using top10 features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.63713
+Best parameters: {'model__max_depth': 20, 'model__max_features': 0.5, 'model__min_samples_leaf': 2, 'model__min_samples_split': 10, 'model__n_estimators': 487}
+
+Tuning RandomForest using top20 features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.65757
+Best parameters: {'model__max_depth': 20, 'model__max_features': 0.5, 'model__min_samples_leaf': 2, 'model__min_samples_split': 10, 'model__n_estimators': 487}
+
+Tuning ExtraTrees using all features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.65463
+Best parameters: {'model__max_depth': 20, 'model__max_features': 1.0, 'model__min_samples_leaf': 5, 'model__min_samples_split': 5, 'model__n_estimators': 430}
+
+Tuning ExtraTrees using top10 features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.63793
+Best parameters: {'model__max_depth': 20, 'model__max_features': 0.5, 'model__min_samples_leaf': 2, 'model__min_samples_split': 10, 'model__n_estimators': 487}
+
+Tuning ExtraTrees using top20 features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.65582
+Best parameters: {'model__max_depth': 20, 'model__max_features': 0.5, 'model__min_samples_leaf': 2, 'model__min_samples_split': 10, 'model__n_estimators': 487}
+
+Tuning GradientBoosting using all features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.67019
+Best parameters: {'model__learning_rate': np.float64(0.07167013743618683), 'model__loss': 'huber', 'model__max_depth': 5, 'model__min_samples_leaf': 6, 'model__n_estimators': 414, 'model__subsample': 0.7}
+
+Tuning GradientBoosting using top10 features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.64155
+Best parameters: {'model__learning_rate': np.float64(0.07167013743618683), 'model__loss': 'huber', 'model__max_depth': 5, 'model__min_samples_leaf': 6, 'model__n_estimators': 414, 'model__subsample': 0.7}
+
+Tuning GradientBoosting using top20 features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.65964
+Best parameters: {'model__learning_rate': np.float64(0.07167013743618683), 'model__loss': 'huber', 'model__max_depth': 5, 'model__min_samples_leaf': 6, 'model__n_estimators': 414, 'model__subsample': 0.7}
+
+Tuning CatBoost using all features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.67605
+Best parameters: {'model__depth': 8, 'model__iterations': 1147, 'model__l2_leaf_reg': np.float64(1.0545384637703183), 'model__learning_rate': np.float64(0.04141740558517078), 'model__random_strength': np.float64(0.47791624922363213)}
+
+Tuning CatBoost using top10 features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.64566
+Best parameters: {'model__depth': 8, 'model__iterations': 1147, 'model__l2_leaf_reg': np.float64(1.0545384637703183), 'model__learning_rate': np.float64(0.04141740558517078), 'model__random_strength': np.float64(0.47791624922363213)}
+
+Tuning CatBoost using top20 features — 3_reactants
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+Best CV R2: 0.66601
+Best parameters: {'model__depth': 8, 'model__iterations': 1147, 'model__l2_leaf_reg': np.float64(1.0545384637703183), 'model__learning_rate': np.float64(0.04141740558517078), 'model__random_strength': np.float64(0.47791624922363213)}
+
+FINAL TEST COMPARISON
+    Dataset            Model Feature_set  N_features       R2      MAE     RMSE
+3_reactants         CatBoost         all          78 0.675892 0.055415 0.072743
+3_reactants GradientBoosting         all          78 0.670851 0.055787 0.073307
+3_reactants         CatBoost       top20          20 0.664087 0.056223 0.074056
+3_reactants     RandomForest         all          78 0.660097 0.056637 0.074495
+3_reactants GradientBoosting       top20          20 0.658758 0.056757 0.074642
+3_reactants     RandomForest       top20          20 0.658054 0.056727 0.074719
+3_reactants       ExtraTrees       top20          20 0.655073 0.056978 0.075043
+3_reactants       ExtraTrees         all          78 0.653033 0.057253 0.075265
+3_reactants         CatBoost       top10          10 0.643701 0.058044 0.076271
+3_reactants GradientBoosting       top10          10 0.640122 0.058240 0.076653
+3_reactants       ExtraTrees       top10          10 0.638126 0.058495 0.076865
+3_reactants     RandomForest       top10          10 0.637533 0.058425 0.076928
+
+Stable top 10:
+['n_conservation_laws', 'rxn_species_ratio', 'n_rxn_shape_1_3', 'n_rxn_shape_1_2', 'sub_n_rxn_active0', 'n_dnu_abs2plus', 'n_rxn_shape_2_2', 'reactant_constraint_mean', 'species_proj_avg_clustering', 'n_rxn_shape_1_1']
+
+Stable top 20:
+['n_conservation_laws', 'rxn_species_ratio', 'n_rxn_shape_1_3', 'n_rxn_shape_1_2', 'sub_n_rxn_active0', 'n_dnu_abs2plus', 'n_rxn_shape_2_2', 'reactant_constraint_mean', 'species_proj_avg_clustering', 'n_rxn_shape_1_1', 'algebraic_connectivity', 'stoich_log10_cond', 'sub_n_rxn_touched', 'betweenness_std_species', 'reactant_pagerank_mean', 'sub_min_degree', 'n_linkage_classes', 'n_complexes', 'stoich_rank', 'betweenness_mean_species']
+
+Best optimized CV model using top 20 features: CatBoost
+
+1_reactant
+           Model Feature_set   R2_all  R2_reduced  R2_difference  MAE_all  MAE_reduced  MAE_increase_percent  RMSE_all  RMSE_reduced
+        CatBoost       top10 0.230543    0.227427       0.003115 0.038102     0.038371              0.707290  0.070175      0.070317
+        CatBoost       top20 0.230543    0.236559      -0.006016 0.038102     0.037955             -0.385890  0.070175      0.069900
+GradientBoosting       top10 0.224821    0.222666       0.002155 0.038173     0.038495              0.842238  0.070436      0.070533
+GradientBoosting       top20 0.224821    0.224340       0.000481 0.038173     0.038241              0.175871  0.070436      0.070457
+      ExtraTrees       top10 0.223369    0.221046       0.002323 0.038125     0.038304              0.468611  0.070501      0.070607
+      ExtraTrees       top20 0.223369    0.223256       0.000113 0.038125     0.038204              0.206386  0.070501      0.070507
+    RandomForest       top10 0.219563    0.221198      -0.001634 0.038345     0.038442              0.253376  0.070674      0.070600
+    RandomForest       top20 0.219563    0.215738       0.003826 0.038345     0.038352              0.018761  0.070674      0.070847
+
+2_reactants
+           Model Feature_set   R2_all  R2_reduced  R2_difference  MAE_all  MAE_reduced  MAE_increase_percent  RMSE_all  RMSE_reduced
+        CatBoost       top10 0.604880    0.574628       0.030252 0.048971     0.051184              4.519137  0.070314      0.072956
+        CatBoost       top20 0.604880    0.600554       0.004326 0.048971     0.049153              0.371012  0.070314      0.070698
+    RandomForest       top10 0.596778    0.565633       0.031145 0.049464     0.051864              4.851855  0.071032      0.073724
+    RandomForest       top20 0.596778    0.598026      -0.001248 0.049464     0.049423             -0.082984  0.071032      0.070921
+GradientBoosting       top10 0.595546    0.571102       0.024444 0.049345     0.051269              3.899431  0.071140      0.073258
+GradientBoosting       top20 0.595546    0.590927       0.004619 0.049345     0.049840              1.003587  0.071140      0.071545
+      ExtraTrees       top10 0.589771    0.574118       0.015654 0.049840     0.051288              2.905468  0.071646      0.073000
+      ExtraTrees       top20 0.589771    0.593581      -0.003810 0.049840     0.049781             -0.117872  0.071646      0.071313
+
+3_reactants
+           Model Feature_set   R2_all  R2_reduced  R2_difference  MAE_all  MAE_reduced  MAE_increase_percent  RMSE_all  RMSE_reduced
+        CatBoost       top10 0.675892    0.643701       0.032191 0.055415     0.058044              4.743654  0.072743      0.076271
+        CatBoost       top20 0.675892    0.664087       0.011805 0.055415     0.056223              1.458900  0.072743      0.074056
+GradientBoosting       top10 0.670851    0.640122       0.030729 0.055787     0.058240              4.396164  0.073307      0.076653
+GradientBoosting       top20 0.670851    0.658758       0.012093 0.055787     0.056757              1.737835  0.073307      0.074642
+    RandomForest       top10 0.660097    0.637533       0.022564 0.056637     0.058425              3.156464  0.074495      0.076928
+    RandomForest       top20 0.660097    0.658054       0.002043 0.056637     0.056727              0.158545  0.074495      0.074719
+      ExtraTrees       top10 0.653033    0.638126       0.014907 0.057253     0.058495              2.168570  0.075265      0.076865
+      ExtraTrees       top20 0.653033    0.655073      -0.002040 0.057253     0.056978             -0.479721  0.075265      0.075043
+[Finished in 19089.9s]
